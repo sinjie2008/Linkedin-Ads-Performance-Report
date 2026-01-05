@@ -8,6 +8,12 @@
     FATAL: 50,
   };
   const LOG_SENSITIVE_KEYS = ['password', 'passwd', 'token', 'secret', 'api_key', 'apikey', 'authorization'];
+  if (typeof Chart !== 'undefined') {
+    Chart.defaults.color = '#e6e9f2';
+    if (Chart.defaults.plugins && Chart.defaults.plugins.legend && Chart.defaults.plugins.legend.labels) {
+      Chart.defaults.plugins.legend.labels.color = '#e6e9f2';
+    }
+  }
   const env = (() => {
     const host = window.location.hostname;
     if (host === 'localhost' || host === '127.0.0.1' || host === '::1') {
@@ -279,6 +285,16 @@
     return formatCurrency(value);
   };
 
+  const escapeHtml = (value) => {
+    const safeValue = value === null || value === undefined ? '' : value;
+    return String(safeValue)
+      .replaceAll('&', '&amp;')
+      .replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;')
+      .replaceAll('"', '&quot;')
+      .replaceAll("'", '&#39;');
+  };
+
   const renderCurrency = (value, type) => {
     if (type === 'sort' || type === 'type') {
       return Number(value || 0);
@@ -305,6 +321,22 @@
       return value === null || value === undefined ? -1 : Number(value);
     }
     return formatCpl(value);
+  };
+
+  const renderCampaignIdLink = (value, type, row) => {
+    const rawValue = value === null || value === undefined ? '' : String(value).trim();
+    const rowValue = row && row.campaign_id !== null && row.campaign_id !== undefined
+      ? String(row.campaign_id).trim()
+      : '';
+    const campaignId = rawValue !== '' ? rawValue : rowValue;
+    if (type === 'sort' || type === 'type' || type === 'filter') {
+      return campaignId || '';
+    }
+    if (!campaignId) {
+      return '--';
+    }
+    const url = `Creative_Performance_Report.html?campaign_id=${encodeURIComponent(campaignId)}`;
+    return `<a href="${url}">${escapeHtml(campaignId)}</a>`;
   };
 
   const fetchJson = async (url, options = {}) => {
@@ -381,6 +413,15 @@
     if (el) {
       el.innerHTML = html;
     }
+  };
+
+  const getQueryParam = (key) => {
+    if (!window.location || !window.location.search) {
+      return '';
+    }
+    const params = new URLSearchParams(window.location.search);
+    const value = params.get(key);
+    return value ? value.trim() : '';
   };
 
   const renderLineChart = (canvasId, labels, data, label, options = {}) => {
@@ -563,6 +604,130 @@
     });
   };
 
+  const renderFunnelChart = (canvasId, labels, data, label, options = {}) => {
+    const ctx = document.getElementById(canvasId);
+    if (!ctx) {
+      return;
+    }
+
+    if (typeof Chart === 'undefined') {
+      return;
+    }
+
+    let hasFunnelController = false;
+    try {
+      if (Chart.registry && Chart.registry.getController) {
+        hasFunnelController = !!Chart.registry.getController('funnel');
+      } else {
+        hasFunnelController = !!(Chart.controllers && Chart.controllers.funnel);
+      }
+    } catch (err) {
+      hasFunnelController = false;
+    }
+    if (!hasFunnelController) {
+      const fallbackOptions = {
+        ...options,
+        color: options.colors || options.color,
+      };
+      renderHorizontalBarChart(canvasId, labels, data, label, fallbackOptions);
+      return;
+    }
+
+    if (chartRegistry[canvasId]) {
+      chartRegistry[canvasId].destroy();
+    }
+
+    const colors = options.colors || options.color || ['#60a5fa', '#4fd1c5', '#f59e0b'];
+    const legendTextColor = options.legendTextColor || '#e6e9f2';
+    const tooltipFormatter = options.tooltipFormatter || ((value) => formatNumber(value));
+
+    const indexAxis = options.indexAxis || 'y';
+
+    chartRegistry[canvasId] = new Chart(ctx, {
+      type: 'funnel',
+      data: {
+        labels,
+        datasets: [
+          {
+            label,
+            data,
+            backgroundColor: colors,
+            borderWidth: 0,
+          },
+        ],
+      },
+      options: {
+        indexAxis,
+        color: legendTextColor,
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: {
+            display: true,
+            position: 'top',
+            labels: {
+              color: legendTextColor,
+              generateLabels: (chart) => {
+                const labels = chart.data.labels || [];
+                const dataset = chart.data.datasets && chart.data.datasets[0] ? chart.data.datasets[0] : {};
+                const bg = dataset.backgroundColor || [];
+                const border = dataset.borderColor || [];
+                const meta = chart.getDatasetMeta(0);
+
+                return labels.map((label, index) => {
+                  const fillStyle = Array.isArray(bg) ? bg[index] : bg;
+                  const strokeStyle = Array.isArray(border) ? border[index] : border;
+                  const visible = typeof chart.getDataVisibility === 'function'
+                    ? chart.getDataVisibility(index)
+                    : !(meta && meta.data && meta.data[index] ? meta.data[index].hidden : false);
+                  return {
+                    text: label,
+                    fillStyle: fillStyle || '#4fd1c5',
+                    strokeStyle: strokeStyle || 'transparent',
+                    lineWidth: dataset.borderWidth || 0,
+                    hidden: !visible,
+                    fontColor: legendTextColor,
+                    color: legendTextColor,
+                    index,
+                    datasetIndex: 0,
+                  };
+                });
+              },
+            },
+            onClick: (event, legendItem, legend) => {
+              const chart = legend.chart;
+              const index = legendItem.index;
+              if (typeof chart.toggleDataVisibility === 'function') {
+                chart.toggleDataVisibility(index);
+              } else {
+                const meta = chart.getDatasetMeta(0);
+                if (meta && meta.data && meta.data[index]) {
+                  meta.data[index].hidden = !meta.data[index].hidden;
+                }
+              }
+              chart.update();
+            },
+          },
+          tooltip: {
+            callbacks: {
+              label: (context) => {
+                const raw = context.raw;
+                const value = typeof raw === 'number'
+                  ? raw
+                  : raw && typeof raw.value === 'number'
+                    ? raw.value
+                    : context.parsed && typeof context.parsed === 'object' && typeof context.parsed.value === 'number'
+                      ? context.parsed.value
+                      : context.parsed;
+                return `${context.label}: ${tooltipFormatter(value)}`;
+              },
+            },
+          },
+        },
+      },
+    });
+  };
+
   const renderScatterChart = (canvasId, points, label, options = {}) => {
     const ctx = document.getElementById(canvasId);
     if (!ctx) {
@@ -710,6 +875,71 @@
     };
   };
 
+  const buildObjectiveOutcomeMatrix = (rows) => {
+    const map = {};
+    (rows || []).forEach((row) => {
+      const objective = row.objective || 'Unspecified';
+      if (!map[objective]) {
+        map[objective] = { spend: 0, leads: 0 };
+      }
+      map[objective].spend += Number(row.spend || 0);
+      map[objective].leads += Number(row.leads || 0);
+    });
+
+    return Object.entries(map).map(([objective, values]) => ({
+      x: Number(values.spend.toFixed(2)),
+      y: values.leads,
+      label: objective,
+    }));
+  };
+
+  const buildCplTrend = (trend = {}) => {
+    if (Array.isArray(trend.cpl)) {
+      return trend.cpl;
+    }
+    if (!Array.isArray(trend.spend) || !Array.isArray(trend.leads)) {
+      return [];
+    }
+    return trend.leads.map((lead, index) => {
+      const leads = Number(lead || 0);
+      if (leads <= 0) {
+        return null;
+      }
+      const spend = Number(trend.spend[index] || 0);
+      return Number((spend / leads).toFixed(2));
+    });
+  };
+
+  const buildConversionRateTrend = (trend = {}) => {
+    if (Array.isArray(trend.conversion_rate)) {
+      return trend.conversion_rate;
+    }
+    if (!Array.isArray(trend.leads) || !Array.isArray(trend.clicks)) {
+      return [];
+    }
+    return trend.leads.map((lead, index) => {
+      const clicks = Number(trend.clicks[index] || 0);
+      if (clicks <= 0) {
+        return 0;
+      }
+      return Number(((Number(lead || 0) / clicks) * 100).toFixed(2));
+    });
+  };
+
+  const formatNullableCurrency = (value) => {
+    if (value === null || value === undefined || Number.isNaN(Number(value))) {
+      return 'n/a';
+    }
+    return formatCurrency(value);
+  };
+
+  const formatNullablePercent = (value) => {
+    if (value === null || value === undefined || Number.isNaN(Number(value))) {
+      return 'n/a';
+    }
+    return formatPercent(value);
+  };
+
   const fillKpis = (data) => {
     if (!data) {
       return;
@@ -722,7 +952,7 @@
         el.textContent = key === 'cpl' ? formatCpl(value) : formatCurrency(value);
         return;
       }
-      if (key === 'ctr') {
+      if (key === 'ctr' || key === 'conversion_rate' || key === 'lead_rate') {
         el.textContent = formatPercent(value);
         return;
       }
@@ -774,6 +1004,9 @@
     const spendClickPoints = buildScatterPoints(rows, 'spend', 'clicks', 'campaign');
     const ctrCpcPoints = buildScatterPoints(rows, 'cpc', 'ctr', 'campaign');
     const monthlyTrend = buildMonthlyTrend(trend.labels, trend.spend, trend.leads);
+    const conversionRateTrend = buildConversionRateTrend(trend);
+    const cplTrend = buildCplTrend(trend);
+    const objectiveOutcomePoints = buildObjectiveOutcomeMatrix(rows);
     const roiTrend = Array.isArray(trend.roi) ? trend.roi : [];
 
     renderBarChart('objectiveChart', data.objectives.labels, data.objectives.values, 'Spend by Objective');
@@ -804,17 +1037,28 @@
       tickFormatter: (value) => `${Number(value).toFixed(2)}x`,
       tooltipFormatter: (value) => `${Number(value).toFixed(2)}x`,
     });
-    renderHorizontalBarChart(
+    renderLineChart('conversionRateTrendChart', trend.labels, conversionRateTrend, 'Conversion Rate', {
+      color: '#22c55e',
+      fill: false,
+      tickFormatter: (value) => formatPercent(value),
+      tooltipFormatter: (value) => formatNullablePercent(value),
+    });
+    renderFunnelChart(
       'funnelChart',
       ['Impressions', 'Clicks', 'Leads'],
       [summary.impressions || 0, summary.clicks || 0, summary.leads || 0],
       'Click Lead Funnel',
       {
-        color: ['#60a5fa', '#4fd1c5', '#f59e0b'],
-        tickFormatter: (value) => formatNumber(value),
-        precision: 0,
+        colors: ['#60a5fa', '#4fd1c5', '#f59e0b'],
+        tooltipFormatter: (value) => formatNumber(value),
       }
     );
+    renderLineChart('cplTrendChart', trend.labels, cplTrend, 'CPL', {
+      color: '#38bdf8',
+      fill: false,
+      tickFormatter: (value) => formatCurrency(value),
+      tooltipFormatter: (value) => formatNullableCurrency(value),
+    });
     renderHorizontalBarChart(
       'topSpendCampaignsChart',
       topSpend.labels,
@@ -827,6 +1071,13 @@
       }
     );
     renderLineChart('monthlyTrendChart', monthlyTrend.labels, monthlyTrend.spend, 'Spend');
+    renderScatterChart('objectiveOutcomeMatrixChart', objectiveOutcomePoints, 'Objective vs Outcome', {
+      xTitle: 'Spend',
+      yTitle: 'Leads',
+      formatX: formatCurrency,
+      formatY: formatNumber,
+      color: '#a3e635',
+    });
 
     const status = data.status || {};
     if (status.creative && !status.creative.available) {
@@ -834,6 +1085,28 @@
     }
     if (status.demographics && !status.demographics.available) {
       setHtml('#demographicStatus', '<span class="status-pill off">Demographics CSV missing</span>');
+    }
+
+    if (status.creative && status.creative.available) {
+      try {
+        const creativeRes = await fetchJson('/api/reports/creative.php');
+        const creativeData = creativeRes.data;
+        if (creativeData && creativeData.available) {
+          const creativeRows = Array.isArray(creativeData.rows) ? creativeData.rows : [];
+          const creativePoints = buildScatterPoints(creativeRows, 'ctr', 'conversion_rate', 'creative');
+          renderScatterChart('ctrConversionCreativeChart', creativePoints, 'CTR vs Conversion Rate', {
+            xTitle: 'CTR',
+            yTitle: 'Conversion Rate',
+            formatX: formatPercent,
+            formatY: formatPercent,
+            color: '#f97316',
+          });
+        }
+      } catch (err) {
+        logWarn('Overview', 'CreativeChartFailed', 'Failed to load creative conversion chart.', {
+          error: err ? formatLogValue(err) : 'unknown',
+        });
+      }
     }
 
     const insight = await fetchJson('/api/reports/executive_insight.php');
@@ -864,14 +1137,30 @@
       return;
     }
 
-    fillKpis(data.summary);
+    const summary = data.summary || {};
+    fillKpis(summary);
     if (data.date_range && (data.date_range.min || data.date_range.max)) {
       setText('#dateRange', formatDateRange(data.date_range));
     }
 
-    renderLineChart('campaignSpendChart', data.trend.labels, data.trend.spend, 'Spend');
-    renderLineChart('campaignLeadChart', data.trend.labels, data.trend.leads, 'Leads');
-    renderBarChart('campaignObjectiveChart', data.objectives.labels, data.objectives.values, 'Spend by Objective');
+    const roiValueEl = document.getElementById('campaignRoiValue');
+    if (roiValueEl) {
+      const roiMetric = summary.roi;
+      if (roiMetric !== null && roiMetric !== undefined && Number.isFinite(Number(roiMetric))) {
+        roiValueEl.textContent = `${Number(roiMetric).toFixed(2)}x`;
+      } else {
+        const leadCount = Number(summary.leads || 0);
+        roiValueEl.textContent = leadCount > 0 ? 'Needs revenue input' : 'Not measurable';
+      }
+    }
+
+    const leadRateEl = document.getElementById('campaignLeadRateValue');
+    if (leadRateEl) {
+      const clicks = Number(summary.clicks || 0);
+      const leads = Number(summary.leads || 0);
+      const rate = clicks > 0 ? (leads / clicks) * 100 : null;
+      leadRateEl.textContent = formatNullablePercent(rate);
+    }
 
     const tableEl = $('#campaignTable');
     if (tableEl.length) {
@@ -879,9 +1168,13 @@
         data: data.rows,
         destroy: true,
         pageLength: 10,
-        order: [[5, 'desc']],
+        scrollX: true,
+        scrollCollapse: true,
+        autoWidth: false,
+        order: [[6, 'desc']],
         columns: [
           { data: 'campaign' },
+          { data: 'campaign_id', render: renderCampaignIdLink },
           { data: 'objective' },
           { data: 'status' },
           { data: 'start_date' },
@@ -901,7 +1194,11 @@
   };
 
   const initCreative = async () => {
-    const res = await fetchJson('/api/reports/creative.php');
+    const campaignId = getQueryParam('campaign_id') || getQueryParam('campaignId');
+    const endpoint = campaignId
+      ? `/api/reports/creative.php?campaign_id=${encodeURIComponent(campaignId)}`
+      : '/api/reports/creative.php';
+    const res = await fetchJson(endpoint);
     const data = res.data;
 
     logInfo('Creative', 'DataLoaded', 'Creative data loaded.', {
@@ -939,6 +1236,10 @@
           { data: 'ctr', render: renderPercent },
         ],
       });
+    }
+
+    if (campaignId) {
+      setHtml('#dataStatus', `<span class="status-pill">Filtered to Campaign ID ${escapeHtml(campaignId)}</span>`);
     }
   };
 
@@ -1237,21 +1538,35 @@
       renderSegmentChart('dmaChart', maps.dma, 15);
     };
 
-    const updateKpis = (companyMap, hasConversions) => {
+    const updateKpis = (companyMap, hasConversions, hasSends, hasOpens) => {
       let impressions = 0;
       let clicks = 0;
       let conversions = 0;
+      let sends = 0;
+      let opens = 0;
+      const segments = Object.keys(companyMap || {}).length;
 
       Object.values(companyMap || {}).forEach((value) => {
         impressions += value.imp || 0;
         clicks += value.clk || 0;
         conversions += value.conv || 0;
+        sends += value.sends || 0;
+        opens += value.opens || 0;
       });
 
-      setText('#kpiImp', formatNumber(impressions));
-      setText('#kpiClk', formatNumber(clicks));
-      setText('#kpiCtr', impressions ? formatPercent((clicks / impressions) * 100) : '--');
-      setText('#kpiConv', hasConversions ? formatNumber(conversions) : 'n/a');
+      setText('#demoImpressionsValue', formatNumber(impressions));
+      setText('#demoClicksValue', formatNumber(clicks));
+      setText('#demoCtrValue', impressions ? formatPercent((clicks / impressions) * 100) : '--');
+      setText('#demoConversionsValue', hasConversions ? formatNumber(conversions) : 'n/a');
+      setText('#demoConversionRateValue', hasConversions
+        ? (clicks ? formatPercent((conversions / clicks) * 100) : '--')
+        : 'n/a');
+      setText('#demoOpensValue', hasOpens ? formatNumber(opens) : 'n/a');
+      setText('#demoSendsValue', hasSends ? formatNumber(sends) : 'n/a');
+      setText('#demoOpenRateValue', (hasSends && hasOpens)
+        ? (sends ? formatPercent((opens / sends) * 100) : '--')
+        : 'n/a');
+      setText('#demoSegmentsValue', formatCount(segments));
     };
 
     const pickSection = (sections, names) => {
@@ -1380,8 +1695,14 @@
     const hasConversions = companySection && Array.isArray(companySection.columns)
       ? companySection.columns.some((col) => /Conversions/i.test(String(col)))
       : false;
+    const hasSends = companySection && Array.isArray(companySection.columns)
+      ? companySection.columns.some((col) => /Sends/i.test(String(col)))
+      : false;
+    const hasOpens = companySection && Array.isArray(companySection.columns)
+      ? companySection.columns.some((col) => /Opens/i.test(String(col)))
+      : false;
 
-    updateKpis(maps.company, hasConversions);
+    updateKpis(maps.company, hasConversions, hasSends, hasOpens);
     renderAll(maps);
 
     const warnings = [];

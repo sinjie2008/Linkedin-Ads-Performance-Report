@@ -18,6 +18,7 @@ class CreativeService
             $spend = MetricsCalculator::parseNumber($this->value($row, ['Total Spent', 'Spend']));
             $impressions = MetricsCalculator::parseInt($this->value($row, ['Impressions']));
             $clicks = MetricsCalculator::parseInt($this->value($row, ['Clicks']));
+            $leads = MetricsCalculator::parseInt($this->value($row, ['Leads', 'Qualified Leads']));
 
             if ($creative === '') {
                 $creative = 'Untitled Creative';
@@ -31,17 +32,20 @@ class CreativeService
                     'spend' => 0.0,
                     'impressions' => 0,
                     'clicks' => 0,
+                    'leads' => 0,
                 ];
             }
 
             $grouped[$creative]['spend'] += $spend;
             $grouped[$creative]['impressions'] += $impressions;
             $grouped[$creative]['clicks'] += $clicks;
+            $grouped[$creative]['leads'] += $leads;
         }
 
         $rowsOut = [];
         foreach ($grouped as $creative => $data) {
             $ctr = MetricsCalculator::ctr($data['clicks'], $data['impressions']);
+            $conversionRate = round(MetricsCalculator::safeDivide($data['leads'], $data['clicks']) * 100.0, 2);
             $rowsOut[] = [
                 'creative' => $creative,
                 'headline' => $data['headline'],
@@ -50,6 +54,8 @@ class CreativeService
                 'impressions' => $data['impressions'],
                 'clicks' => $data['clicks'],
                 'ctr' => $ctr,
+                'leads' => $data['leads'],
+                'conversion_rate' => $conversionRate,
             ];
         }
 
@@ -57,14 +63,21 @@ class CreativeService
             return $b['spend'] <=> $a['spend'];
         });
 
+        $totalSpend = array_sum(array_column($rowsOut, 'spend'));
+        $totalImpressions = array_sum(array_column($rowsOut, 'impressions'));
+        $totalClicks = array_sum(array_column($rowsOut, 'clicks'));
+        $totalLeads = array_sum(array_column($rowsOut, 'leads'));
+
         $summary = [
-            'spend' => array_sum(array_column($rowsOut, 'spend')),
-            'impressions' => array_sum(array_column($rowsOut, 'impressions')),
-            'clicks' => array_sum(array_column($rowsOut, 'clicks')),
-            'ctr' => MetricsCalculator::ctr(
-                array_sum(array_column($rowsOut, 'clicks')),
-                array_sum(array_column($rowsOut, 'impressions'))
-            ),
+            'spend' => $totalSpend,
+            'impressions' => $totalImpressions,
+            'clicks' => $totalClicks,
+            'ctr' => MetricsCalculator::ctr($totalClicks, $totalImpressions),
+            'leads' => $totalLeads,
+            'conversion_rate' => round(MetricsCalculator::safeDivide($totalLeads, $totalClicks) * 100.0, 2),
+            'cpc' => MetricsCalculator::cpc($totalSpend, $totalClicks),
+            'cpl' => MetricsCalculator::cpl($totalSpend, $totalLeads),
+            'creatives' => count($rowsOut),
         ];
 
         app_log_debug('BACKEND', 'CreativeService', 'BuildReportComplete', 'Creative report built.', [

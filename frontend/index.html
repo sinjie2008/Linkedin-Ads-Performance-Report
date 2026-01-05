@@ -44,104 +44,119 @@
       </div>
 
       <div class="overview-summary-grid mb-4" id="overviewSummary">
-        <div class="overview-summary-item">
-          <div class="kpi-card" id="totalCampaignSection">
-            <div class="kpi-label">
-              Total Campaigns
-              <span class="badge-metric" data-bs-toggle="tooltip" title="Distinct campaigns in the reporting period.">?</span>
+        <div class="overview-summary-group">
+          <div class="overview-summary-group-title">Business Outcomes</div>
+          <div class="overview-summary-group-grid">
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="kpiLeads">
+                <div class="kpi-label">
+                  Leads
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Qualified leads captured.">?</span>
+                </div>
+                <div class="kpi-value" data-kpi="leads">0</div>
+                <div class="kpi-note">Pipeline impact indicator.</div>
+              </div>
             </div>
-            <div class="kpi-value" id="totalCampaigns">--</div>
-            <div class="kpi-note">Distinct campaigns in the reporting period.</div>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="kpiRoi">
+                <div class="kpi-label">
+                  ROI
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Return on ad spend requires conversion value.">?</span>
+                </div>
+                <div class="kpi-value kpi-value-text" id="roiValue">n/a</div>
+                <div class="kpi-note">Revenue tracking required to calculate ROI.</div>
+              </div>
+            </div>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="kpiSpend">
+                <div class="kpi-label">
+                  Spend
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Total media investment across campaigns.">?</span>
+                </div>
+                <div class="kpi-value" data-kpi="spend">$0</div>
+                <div class="kpi-note">Signals budget scale and pace.</div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="overview-summary-item">
-          <div class="kpi-card" id="totalCreativeSection">
-            <div class="kpi-label">
-              Total Creatives
-              <span class="badge-metric" data-bs-toggle="tooltip" title="Unique creatives delivered.">?</span>
+        <div class="overview-summary-group">
+          <div class="overview-summary-group-title">Demand &amp; Scale</div>
+          <div class="overview-summary-group-grid">
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="kpiImpressions">
+                <div class="kpi-label">
+                  Impressions
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Total times ads were served.">?</span>
+                </div>
+                <div class="kpi-value" data-kpi="impressions">0</div>
+                <div class="kpi-note">Indicates reach momentum.</div>
+              </div>
             </div>
-            <div class="kpi-value" id="totalCreatives">--</div>
-            <div class="kpi-note">Unique creatives delivered.</div>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="kpiClicks">
+                <div class="kpi-label">
+                  Clicks
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Total link clicks from ads.">?</span>
+                </div>
+                <div class="kpi-value" data-kpi="clicks">0</div>
+                <div class="kpi-note">Shows traffic volume.</div>
+              </div>
+            </div>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="kpiCtr">
+                <div class="kpi-label">
+                  CTR
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Clicks divided by impressions.">?</span>
+                </div>
+                <div class="kpi-value" data-kpi="ctr">0%</div>
+                <div class="kpi-note">Measures message resonance.</div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="overview-summary-item">
-          <div class="kpi-card" id="kpiSpend">
-            <div class="kpi-label">
-              Spend
-              <span class="badge-metric" data-bs-toggle="tooltip" title="Total media investment across campaigns.">?</span>
+        <div class="overview-summary-group">
+          <div class="overview-summary-group-title">Efficiency &amp; Structure</div>
+          <div class="overview-summary-group-grid">
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="kpiCpc">
+                <div class="kpi-label">
+                  CPC
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Spend divided by clicks.">?</span>
+                </div>
+                <div class="kpi-value" data-kpi="cpc">$0</div>
+                <div class="kpi-note">Cost to drive interest.</div>
+              </div>
             </div>
-            <div class="kpi-value" data-kpi="spend">$0</div>
-            <div class="kpi-note">Signals budget scale and pace.</div>
-          </div>
-        </div>
-        <div class="overview-summary-item">
-          <div class="kpi-card" id="kpiImpressions">
-            <div class="kpi-label">
-              Impressions
-              <span class="badge-metric" data-bs-toggle="tooltip" title="Total times ads were served.">?</span>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="kpiCpl">
+                <div class="kpi-label">
+                  CPL
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Spend divided by leads.">?</span>
+                </div>
+                <div class="kpi-value" data-kpi="cpl">n/a</div>
+                <div class="kpi-note">Efficiency of demand capture.</div>
+              </div>
             </div>
-            <div class="kpi-value" data-kpi="impressions">0</div>
-            <div class="kpi-note">Indicates reach momentum.</div>
-          </div>
-        </div>
-        <div class="overview-summary-item">
-          <div class="kpi-card" id="kpiClicks">
-            <div class="kpi-label">
-              Clicks
-              <span class="badge-metric" data-bs-toggle="tooltip" title="Total link clicks from ads.">?</span>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="totalCampaignSection">
+                <div class="kpi-label">
+                  Total Campaigns
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Distinct campaigns in the reporting period.">?</span>
+                </div>
+                <div class="kpi-value" id="totalCampaigns">--</div>
+                <div class="kpi-note">Distinct campaigns in the reporting period.</div>
+              </div>
             </div>
-            <div class="kpi-value" data-kpi="clicks">0</div>
-            <div class="kpi-note">Shows traffic volume.</div>
-          </div>
-        </div>
-        <div class="overview-summary-item">
-          <div class="kpi-card" id="kpiCtr">
-            <div class="kpi-label">
-              CTR
-              <span class="badge-metric" data-bs-toggle="tooltip" title="Clicks divided by impressions.">?</span>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="totalCreativeSection">
+                <div class="kpi-label">
+                  Total Creatives
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Unique creatives delivered.">?</span>
+                </div>
+                <div class="kpi-value" id="totalCreatives">--</div>
+                <div class="kpi-note">Unique creatives delivered.</div>
+              </div>
             </div>
-            <div class="kpi-value" data-kpi="ctr">0%</div>
-            <div class="kpi-note">Measures message resonance.</div>
-          </div>
-        </div>
-        <div class="overview-summary-item">
-          <div class="kpi-card" id="kpiCpc">
-            <div class="kpi-label">
-              CPC
-              <span class="badge-metric" data-bs-toggle="tooltip" title="Spend divided by clicks.">?</span>
-            </div>
-            <div class="kpi-value" data-kpi="cpc">$0</div>
-            <div class="kpi-note">Cost to drive interest.</div>
-          </div>
-        </div>
-        <div class="overview-summary-item">
-          <div class="kpi-card" id="kpiLeads">
-            <div class="kpi-label">
-              Leads
-              <span class="badge-metric" data-bs-toggle="tooltip" title="Qualified leads captured.">?</span>
-            </div>
-            <div class="kpi-value" data-kpi="leads">0</div>
-            <div class="kpi-note">Pipeline impact indicator.</div>
-          </div>
-        </div>
-        <div class="overview-summary-item">
-          <div class="kpi-card" id="kpiCpl">
-            <div class="kpi-label">
-              CPL
-              <span class="badge-metric" data-bs-toggle="tooltip" title="Spend divided by leads.">?</span>
-            </div>
-            <div class="kpi-value" data-kpi="cpl">n/a</div>
-            <div class="kpi-note">Efficiency of demand capture.</div>
-          </div>
-        </div>
-        <div class="overview-summary-item">
-          <div class="kpi-card" id="kpiRoi">
-            <div class="kpi-label">
-              ROI
-              <span class="badge-metric" data-bs-toggle="tooltip" title="Return on ad spend requires conversion value.">?</span>
-            </div>
-            <div class="kpi-value kpi-value-text" id="roiValue">n/a</div>
-            <div class="kpi-note">Revenue tracking required to calculate ROI.</div>
           </div>
         </div>
       </div>
@@ -152,76 +167,130 @@
         <div class="col-12">
           <div class="section-card" id="sectionPerformanceTrends">
             <h2>Performance Trends</h2>
-            <div class="row g-3">
-              <div class="col-md-6 col-lg-4">
-                <div class="chart-tile" id="sectionObjectiveSpend">
-                  <h3 class="chart-title">Spend by Objective</h3>
-                  <p class="chart-subtitle">See budget split across campaign goals.</p>
-                  <div class="chart-holder">
-                    <canvas id="objectiveChart"></canvas>
+            <div class="trend-group">
+              <div class="trend-group-title">Executive KPIs</div>
+              <div class="row g-3">
+                <div class="col-md-6 col-lg-4">
+                  <div class="chart-tile" id="sectionClickLeadFunnel">
+                    <h3 class="chart-title">Click Lead Funnel</h3>
+                    <p class="chart-subtitle">Visualize drop-off from impressions to clicks to leads.</p>
+                    <div class="chart-holder">
+                      <canvas id="funnelChart"></canvas>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                  <div class="chart-tile" id="sectionRoiTrend">
+                    <h3 class="chart-title">ROI Trend</h3>
+                    <p class="chart-subtitle">Track return on ad spend over time.</p>
+                    <div class="chart-holder">
+                      <canvas id="roiTrendChart"></canvas>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                  <div class="chart-tile" id="sectionConversionRateTrend">
+                    <h3 class="chart-title">Conversion Rate Trend</h3>
+                    <p class="chart-subtitle">Track lead conversion rate over time.</p>
+                    <div class="chart-holder">
+                      <canvas id="conversionRateTrendChart"></canvas>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div class="col-md-6 col-lg-4">
-                <div class="chart-tile" id="sectionSpendVsLeads">
-                  <h3 class="chart-title">Spend vs Leads</h3>
-                  <p class="chart-subtitle">Compare investment against lead volume per campaign.</p>
-                  <div class="chart-holder">
-                    <canvas id="spendLeadsChart"></canvas>
+            </div>
+            <div class="trend-group">
+              <div class="trend-group-title">Efficiency Diagnostics</div>
+              <div class="row g-3">
+                <div class="col-md-6 col-lg-4">
+                  <div class="chart-tile" id="sectionSpendVsLeads">
+                    <h3 class="chart-title">Spend vs Leads</h3>
+                    <p class="chart-subtitle">Compare investment against lead volume per campaign.</p>
+                    <div class="chart-holder">
+                      <canvas id="spendLeadsChart"></canvas>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                  <div class="chart-tile" id="sectionSpendVsClicks">
+                    <h3 class="chart-title">Spend vs Clicks (by Campaign)</h3>
+                    <p class="chart-subtitle">Shows spend efficiency against traffic by campaign.</p>
+                    <div class="chart-holder">
+                      <canvas id="spendClicksChart"></canvas>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                  <div class="chart-tile" id="sectionCplTrend">
+                    <h3 class="chart-title">CPL Trend</h3>
+                    <p class="chart-subtitle">Monitor cost per lead performance over time.</p>
+                    <div class="chart-holder">
+                      <canvas id="cplTrendChart"></canvas>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div class="col-md-6 col-lg-4">
-                <div class="chart-tile" id="sectionSpendVsClicks">
-                  <h3 class="chart-title">Spend vs Clicks (by Campaign)</h3>
-                  <p class="chart-subtitle">Shows spend efficiency against traffic by campaign.</p>
-                  <div class="chart-holder">
-                    <canvas id="spendClicksChart"></canvas>
+            </div>
+            <div class="trend-group">
+              <div class="trend-group-title">Optimization Insights</div>
+              <div class="row g-3">
+                <div class="col-md-6 col-lg-4">
+                  <div class="chart-tile" id="sectionCtrVsCpc">
+                    <h3 class="chart-title">CTR vs CPC</h3>
+                    <p class="chart-subtitle">Balance engagement rate against click cost.</p>
+                    <div class="chart-holder">
+                      <canvas id="ctrCpcChart"></canvas>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                  <div class="chart-tile" id="sectionCtrVsConversionCreative">
+                    <h3 class="chart-title">CTR vs Conversion Rate (by Creative)</h3>
+                    <p class="chart-subtitle">Compare creative engagement with conversion efficiency.</p>
+                    <div class="chart-holder">
+                      <canvas id="ctrConversionCreativeChart"></canvas>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6 col-lg-4">
+                  <div class="chart-tile" id="sectionObjectiveSpend">
+                    <h3 class="chart-title">Spend by Objective</h3>
+                    <p class="chart-subtitle">See budget split across campaign goals.</p>
+                    <div class="chart-holder">
+                      <canvas id="objectiveChart"></canvas>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div class="col-md-6 col-lg-4">
-                <div class="chart-tile" id="sectionCtrVsCpc">
-                  <h3 class="chart-title">CTR vs CPC</h3>
-                  <p class="chart-subtitle">Balance engagement rate against click cost.</p>
-                  <div class="chart-holder">
-                    <canvas id="ctrCpcChart"></canvas>
+            </div>
+            <div class="trend-group">
+              <div class="trend-group-title">Supporting Context</div>
+              <div class="row g-3">
+                <div class="col-md-6 col-lg-4">
+                  <div class="chart-tile" id="sectionObjectiveOutcomeMatrix">
+                    <h3 class="chart-title">Objective vs Outcome Matrix</h3>
+                    <p class="chart-subtitle">Compare spend against leads by objective.</p>
+                    <div class="chart-holder">
+                      <canvas id="objectiveOutcomeMatrixChart"></canvas>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div class="col-md-6 col-lg-4">
-                <div class="chart-tile" id="sectionRoiTrend">
-                  <h3 class="chart-title">ROI Trend</h3>
-                  <p class="chart-subtitle">Track return on ad spend over time.</p>
-                  <div class="chart-holder">
-                    <canvas id="roiTrendChart"></canvas>
+                <div class="col-md-6 col-lg-4">
+                  <div class="chart-tile" id="sectionTopSpendCampaigns">
+                    <h3 class="chart-title">Top Spend Campaigns</h3>
+                    <p class="chart-subtitle">Spot the highest budget campaigns.</p>
+                    <div class="chart-holder">
+                      <canvas id="topSpendCampaignsChart"></canvas>
+                    </div>
                   </div>
                 </div>
-              </div>
-              <div class="col-md-6 col-lg-4">
-                <div class="chart-tile" id="sectionClickLeadFunnel">
-                  <h3 class="chart-title">Click Lead Funnel</h3>
-                  <p class="chart-subtitle">Visualize drop-off from impressions to clicks to leads.</p>
-                  <div class="chart-holder">
-                    <canvas id="funnelChart"></canvas>
-                  </div>
-                </div>
-              </div>
-              <div class="col-md-6 col-lg-4">
-                <div class="chart-tile" id="sectionTopSpendCampaigns">
-                  <h3 class="chart-title">Top Spend Campaigns</h3>
-                  <p class="chart-subtitle">Spot the highest budget campaigns.</p>
-                  <div class="chart-holder">
-                    <canvas id="topSpendCampaignsChart"></canvas>
-                  </div>
-                </div>
-              </div>
-              <div class="col-md-6 col-lg-4">
-                <div class="chart-tile" id="sectionMonthlyTrend">
-                  <h3 class="chart-title">Monthly Trend</h3>
-                  <p class="chart-subtitle">Track spend momentum month over month.</p>
-                  <div class="chart-holder">
-                    <canvas id="monthlyTrendChart"></canvas>
+                <div class="col-md-6 col-lg-4">
+                  <div class="chart-tile" id="sectionMonthlyTrend">
+                    <h3 class="chart-title">Monthly Trend</h3>
+                    <p class="chart-subtitle">Track spend momentum month over month.</p>
+                    <div class="chart-holder">
+                      <canvas id="monthlyTrendChart"></canvas>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -301,6 +370,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-chart-funnel@4.2.5/build/index.umd.min.js"></script>
   <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
   <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
   <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>

@@ -36,39 +36,114 @@
       <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
         <div>
           <h1 class="mb-1">Demographics Report</h1>
-          <p class="text-muted mb-0">Data is sourced from the LinkedIn Source Data Upload.</p>
+          <p class="text-muted mb-0">Reporting Period: <span id="dateRange">01 Mar 2025 - 31 Dec 2025</span></p>
         </div>
       </div>
 
-      <div id="dataStatus" class="mb-4"></div>
-
-      <div class="row g-3 mb-4">
-        <div class="col-md-3">
-          <div class="kpi-card">
-            <div class="kpi-label">Total Impressions</div>
-            <div id="kpiImp" class="kpi-value">--</div>
-            <div class="kpi-note">Total reach volume.</div>
+      <div class="overview-summary-grid mb-4" id="overviewSummary">
+        <div class="overview-summary-group">
+          <div class="overview-summary-group-title">Business Outcomes</div>
+          <div class="overview-summary-group-grid">
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="demoConversions">
+                <div class="kpi-label">
+                  Conversions
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Total conversions attributed to demographic segments.">?</span>
+                </div>
+                <div id="demoConversionsValue" class="kpi-value">--</div>
+                <div class="kpi-note">Outcome volume from demographic reach.</div>
+              </div>
+            </div>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="demoConversionRate">
+                <div class="kpi-label">
+                  Conversion Rate
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Conversions divided by clicks.">?</span>
+                </div>
+                <div id="demoConversionRateValue" class="kpi-value">--</div>
+                <div class="kpi-note">Efficiency from click to conversion.</div>
+              </div>
+            </div>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="demoOpens">
+                <div class="kpi-label">
+                  Opens
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Message opens for demographic segments.">?</span>
+                </div>
+                <div id="demoOpensValue" class="kpi-value">--</div>
+                <div class="kpi-note">Applies to Message Ads reporting.</div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="col-md-3">
-          <div class="kpi-card">
-            <div class="kpi-label">Total Clicks</div>
-            <div id="kpiClk" class="kpi-value">--</div>
-            <div class="kpi-note">Total engagement volume.</div>
+        <div class="overview-summary-group">
+          <div class="overview-summary-group-title">Demand &amp; Scale</div>
+          <div class="overview-summary-group-grid">
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="demoImpressions">
+                <div class="kpi-label">
+                  Impressions
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Total impressions delivered in demographics export.">?</span>
+                </div>
+                <div id="demoImpressionsValue" class="kpi-value">--</div>
+                <div class="kpi-note">Total reach volume.</div>
+              </div>
+            </div>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="demoClicks">
+                <div class="kpi-label">
+                  Clicks
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Total clicks delivered in demographics export.">?</span>
+                </div>
+                <div id="demoClicksValue" class="kpi-value">--</div>
+                <div class="kpi-note">Total engagement volume.</div>
+              </div>
+            </div>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="demoCtr">
+                <div class="kpi-label">
+                  CTR
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Clicks divided by impressions.">?</span>
+                </div>
+                <div id="demoCtrValue" class="kpi-value">--</div>
+                <div class="kpi-note">Engagement rate across segments.</div>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="col-md-3">
-          <div class="kpi-card">
-            <div class="kpi-label">Average CTR</div>
-            <div id="kpiCtr" class="kpi-value">--</div>
-            <div class="kpi-note">Clicks divided by impressions.</div>
-          </div>
-        </div>
-        <div class="col-md-3">
-          <div class="kpi-card">
-            <div class="kpi-label">Conversions</div>
-            <div id="kpiConv" class="kpi-value">--</div>
-            <div class="kpi-note">Available when the export includes conversions.</div>
+        <div class="overview-summary-group">
+          <div class="overview-summary-group-title">Efficiency &amp; Structure</div>
+          <div class="overview-summary-group-grid">
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="demoSends">
+                <div class="kpi-label">
+                  Sends
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Total message sends in the demographics export.">?</span>
+                </div>
+                <div id="demoSendsValue" class="kpi-value">--</div>
+                <div class="kpi-note">Applies to Message Ads reporting.</div>
+              </div>
+            </div>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="demoOpenRate">
+                <div class="kpi-label">
+                  Open Rate
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Opens divided by sends.">?</span>
+                </div>
+                <div id="demoOpenRateValue" class="kpi-value">--</div>
+                <div class="kpi-note">Efficiency of message delivery.</div>
+              </div>
+            </div>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="demoSegments">
+                <div class="kpi-label">
+                  Company Segments
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Distinct company segments represented in the report.">?</span>
+                </div>
+                <div id="demoSegmentsValue" class="kpi-value">--</div>
+                <div class="kpi-note">Unique company names in the export.</div>
+              </div>
+            </div>
           </div>
         </div>
       </div>

@@ -17,6 +17,29 @@ if (!$repo->hasCsv('creative')) {
 }
 
 $rows = $repo->loadCreative();
+$campaignId = '';
+if (isset($_GET['campaign_id'])) {
+    $campaignId = trim((string) $_GET['campaign_id']);
+} elseif (isset($_GET['campaignId'])) {
+    $campaignId = trim((string) $_GET['campaignId']);
+}
+
+if ($campaignId !== '') {
+    $rows = array_values(array_filter($rows, function ($row) use ($campaignId) {
+        $value = '';
+        if (isset($row['Campaign ID'])) {
+            $value = $row['Campaign ID'];
+        } elseif (isset($row['Campaign Id'])) {
+            $value = $row['Campaign Id'];
+        }
+        return trim((string) $value) === $campaignId;
+    }));
+
+    app_log_debug('API', 'ReportsCreative', 'FilterApplied', 'Creative rows filtered by campaign ID.', [
+        'campaign_id' => $campaignId,
+        'rows' => count($rows),
+    ]);
+}
 $service = new CreativeService();
 $report = $service->buildReport($rows);
 

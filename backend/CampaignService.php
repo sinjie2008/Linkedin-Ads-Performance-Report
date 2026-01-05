@@ -23,6 +23,7 @@ class CampaignService
 
         foreach ($rows as $row) {
             $campaign = $this->value($row, ['Campaign Name', 'Campaign']);
+            $campaignId = $this->value($row, ['Campaign ID', 'Campaign Id']);
             $objective = $this->value($row, ['Campaign Objective', 'Objective']);
             $status = $this->value($row, ['Campaign Status', 'Status']);
             $startDate = $this->value($row, ['Campaign Start Date', 'Start Date (in UTC)', 'Start Date']);
@@ -51,6 +52,7 @@ class CampaignService
             if (!isset($grouped[$campaignKey])) {
                 $grouped[$campaignKey] = [
                     'campaign' => $campaignKey,
+                    'campaign_id' => $campaignId,
                     'objective' => $objective,
                     'status' => $status,
                     'start_date' => $startDate,
@@ -65,6 +67,10 @@ class CampaignService
 
             if ($grouped[$campaignKey]['objective'] === '' && $objective !== '') {
                 $grouped[$campaignKey]['objective'] = $objective;
+            }
+
+            if ($grouped[$campaignKey]['campaign_id'] === '' && $campaignId !== '') {
+                $grouped[$campaignKey]['campaign_id'] = $campaignId;
             }
 
             if ($grouped[$campaignKey]['status'] === '' && $status !== '') {
@@ -131,6 +137,7 @@ class CampaignService
 
             $tableRows[] = [
                 'campaign' => $campaignData['campaign'],
+                'campaign_id' => $campaignData['campaign_id'],
                 'objective' => $campaignData['objective'],
                 'status' => $campaignData['status'],
                 'start_date' => $campaignData['start_date'],
@@ -180,21 +187,40 @@ class CampaignService
     private function buildTrend(array $daily, bool $hasConversionValue): array
     {
         if (empty($daily)) {
-            return ['labels' => [], 'spend' => [], 'ctr' => [], 'leads' => [], 'roi' => []];
+            return [
+                'labels' => [],
+                'spend' => [],
+                'impressions' => [],
+                'clicks' => [],
+                'ctr' => [],
+                'leads' => [],
+                'cpl' => [],
+                'conversion_rate' => [],
+                'roi' => [],
+            ];
         }
 
         ksort($daily);
         $labels = [];
         $spend = [];
+        $impressions = [];
+        $clicks = [];
         $ctr = [];
         $leads = [];
+        $cpl = [];
+        $conversionRate = [];
         $roi = [];
 
         foreach ($daily as $date => $values) {
             $labels[] = $date;
             $spend[] = round($values['spend'], 2);
+            $impressions[] = $values['impressions'];
+            $clicks[] = $values['clicks'];
             $ctr[] = round(MetricsCalculator::ctr($values['clicks'], $values['impressions']), 2);
             $leads[] = $values['leads'];
+            $dailyCpl = MetricsCalculator::cpl($values['spend'], $values['leads']);
+            $cpl[] = $dailyCpl !== null ? round($dailyCpl, 2) : null;
+            $conversionRate[] = round(MetricsCalculator::safeDivide($values['leads'], $values['clicks']) * 100.0, 2);
             if (!$hasConversionValue) {
                 $roi[] = null;
             } elseif ($values['spend'] > 0.0) {
@@ -207,8 +233,12 @@ class CampaignService
         return [
             'labels' => $labels,
             'spend' => $spend,
+            'impressions' => $impressions,
+            'clicks' => $clicks,
             'ctr' => $ctr,
             'leads' => $leads,
+            'cpl' => $cpl,
+            'conversion_rate' => $conversionRate,
             'roi' => $roi,
         ];
     }
