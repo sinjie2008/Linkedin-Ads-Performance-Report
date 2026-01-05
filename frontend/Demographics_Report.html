@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Demographics Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+  <link href="../assets/css/app.css" rel="stylesheet">
+</head>
+<body data-page="demographics">
+  <nav class="navbar navbar-expand-lg navbar-dark">
+    <div class="container">
+      <a class="navbar-brand" href="index.html">LinkedIn Executive Dashboard <span class="brand-badge">CEO</span></a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navMenu">
+        <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Overview</a></li>
+          <li class="nav-item"><a class="nav-link" href="Campaign_Performance_Report.html">Campaigns</a></li>
+          <li class="nav-item"><a class="nav-link" href="Creative_Performance_Report.html">Creatives</a></li>
+          <li class="nav-item"><a class="nav-link active" href="Demographics_Report.html">Demographics</a></li>
+          <li class="nav-item"><a class="nav-link" href="LinkedIn_Source_Data_Upload.html">Uploads</a></li>
+          <li class="nav-item"><a class="nav-link" href="Setting.html">Settings</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="page-wrap">
+    <div class="container">
+      <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
+        <div>
+          <h1 class="mb-1">Demographics Report</h1>
+          <p class="text-muted mb-0">Data is sourced from the LinkedIn Source Data Upload.</p>
+        </div>
+      </div>
+
+      <div id="dataStatus" class="mb-4"></div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-3">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Impressions</div>
+            <div id="kpiImp" class="kpi-value">--</div>
+            <div class="kpi-note">Total reach volume.</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="kpi-card">
+            <div class="kpi-label">Total Clicks</div>
+            <div id="kpiClk" class="kpi-value">--</div>
+            <div class="kpi-note">Total engagement volume.</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="kpi-card">
+            <div class="kpi-label">Average CTR</div>
+            <div id="kpiCtr" class="kpi-value">--</div>
+            <div class="kpi-note">Clicks divided by impressions.</div>
+          </div>
+        </div>
+        <div class="col-md-3">
+          <div class="kpi-card">
+            <div class="kpi-label">Conversions</div>
+            <div id="kpiConv" class="kpi-value">--</div>
+            <div class="kpi-note">Available when the export includes conversions.</div>
+          </div>
+        </div>
+      </div>
+
+      <ul class="nav nav-pills gap-2 mb-4">
+        <li class="nav-item"><button class="nav-link demographics-tab active" type="button" data-tab="company">Company</button></li>
+        <li class="nav-item"><button class="nav-link demographics-tab" type="button" data-tab="audience">Audience</button></li>
+        <li class="nav-item"><button class="nav-link demographics-tab" type="button" data-tab="geo">Geography</button></li>
+      </ul>
+
+      <div class="tab-panel active" id="tab-company">
+        <div class="section-card mb-4">
+          <h2>Company Name Segment</h2>
+          <div class="chart-holder">
+            <canvas id="companyNameChart"></canvas>
+          </div>
+          <div class="table-responsive mt-3">
+            <table id="dtCompany" class="table table-dark table-hover align-middle w-100 table-demographics">
+              <thead>
+                <tr>
+                  <th>Company Name</th>
+                  <th>Impressions</th>
+                  <th>% Total Impr</th>
+                  <th>Clicks</th>
+                  <th>% Total Clicks</th>
+                  <th>CTR</th>
+                  <th>Conversions</th>
+                  <th>% Total Conv</th>
+                  <th>Conv Rate</th>
+                  <th>Sends</th>
+                  <th>% Total Sends</th>
+                  <th>Opens</th>
+                  <th>% Total Opens</th>
+                  <th>Open Rate</th>
+                </tr>
+              </thead>
+              <tbody id="tblCompany"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-card mb-4">
+          <h2>Company Industry Segment</h2>
+          <div class="chart-holder">
+            <canvas id="companyIndustryChart"></canvas>
+          </div>
+          <div class="table-responsive mt-3">
+            <table id="dtCompanyIndustry" class="table table-dark table-hover align-middle w-100 table-demographics">
+              <thead>
+                <tr>
+                  <th>Industry</th>
+                  <th>Impressions</th>
+                  <th>% Total Impr</th>
+                  <th>Clicks</th>
+                  <th>% Total Clicks</th>
+                  <th>CTR</th>
+                  <th>Conversions</th>
+                  <th>% Total Conv</th>
+                  <th>Conv Rate</th>
+                  <th>Sends</th>
+                  <th>% Total Sends</th>
+                  <th>Opens</th>
+                  <th>% Total Opens</th>
+                  <th>Open Rate</th>
+                </tr>
+              </thead>
+              <tbody id="tblCompanyIndustry"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-audience">
+        <div class="section-card mb-4">
+          <h2>Job Seniority Segment</h2>
+          <div class="chart-holder">
+            <canvas id="seniorityChart"></canvas>
+          </div>
+          <div class="table-responsive mt-3">
+            <table id="dtSeniority" class="table table-dark table-hover align-middle w-100 table-demographics">
+              <thead>
+                <tr>
+                  <th>Job Seniority</th>
+                  <th>Impressions</th>
+                  <th>% Total Impr</th>
+                  <th>Clicks</th>
+                  <th>% Total Clicks</th>
+                  <th>CTR</th>
+                  <th>Conversions</th>
+                  <th>% Total Conv</th>
+                  <th>Conv Rate</th>
+                  <th>Sends</th>
+                  <th>% Total Sends</th>
+                  <th>Opens</th>
+                  <th>% Total Opens</th>
+                  <th>Open Rate</th>
+                </tr>
+              </thead>
+              <tbody id="tblSeniority"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-card mb-4">
+          <h2>Job Title Segment</h2>
+          <div class="chart-holder">
+            <canvas id="jobTitleChart"></canvas>
+          </div>
+          <div class="table-responsive mt-3">
+            <table id="dtJobTitle" class="table table-dark table-hover align-middle w-100 table-demographics">
+              <thead>
+                <tr>
+                  <th>Job Title</th>
+                  <th>Impressions</th>
+                  <th>% Total Impr</th>
+                  <th>Clicks</th>
+                  <th>% Total Clicks</th>
+                  <th>CTR</th>
+                  <th>Conversions</th>
+                  <th>% Total Conv</th>
+                  <th>Conv Rate</th>
+                  <th>Sends</th>
+                  <th>% Total Sends</th>
+                  <th>Opens</th>
+                  <th>% Total Opens</th>
+                  <th>Open Rate</th>
+                </tr>
+              </thead>
+              <tbody id="tblJobTitle"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-card mb-4">
+          <h2>Job Function Segment</h2>
+          <div class="chart-holder">
+            <canvas id="jobFunctionChart"></canvas>
+          </div>
+          <div class="table-responsive mt-3">
+            <table id="dtJobFunction" class="table table-dark table-hover align-middle w-100 table-demographics">
+              <thead>
+                <tr>
+                  <th>Job Function</th>
+                  <th>Impressions</th>
+                  <th>% Total Impr</th>
+                  <th>Clicks</th>
+                  <th>% Total Clicks</th>
+                  <th>CTR</th>
+                  <th>Conversions</th>
+                  <th>% Total Conv</th>
+                  <th>Conv Rate</th>
+                  <th>Sends</th>
+                  <th>% Total Sends</th>
+                  <th>Opens</th>
+                  <th>% Total Opens</th>
+                  <th>Open Rate</th>
+                </tr>
+              </thead>
+              <tbody id="tblJobFunction"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-geo">
+        <div class="section-card mb-4">
+          <h2>Contextual Country or Region Segment</h2>
+          <div class="chart-holder">
+            <canvas id="geoChart"></canvas>
+          </div>
+          <div class="table-responsive mt-3">
+            <table id="dtGeo" class="table table-dark table-hover align-middle w-100 table-demographics">
+              <thead>
+                <tr>
+                  <th>Country or Region</th>
+                  <th>Impressions</th>
+                  <th>% Total Impr</th>
+                  <th>Clicks</th>
+                  <th>% Total Clicks</th>
+                  <th>CTR</th>
+                  <th>Conversions</th>
+                  <th>% Total Conv</th>
+                  <th>Conv Rate</th>
+                  <th>Sends</th>
+                  <th>% Total Sends</th>
+                  <th>Opens</th>
+                  <th>% Total Opens</th>
+                  <th>Open Rate</th>
+                </tr>
+              </thead>
+              <tbody id="tblGeo"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-card mb-4">
+          <h2>Location Segment</h2>
+          <div class="chart-holder">
+            <canvas id="locationChart"></canvas>
+          </div>
+          <div class="table-responsive mt-3">
+            <table id="dtLocation" class="table table-dark table-hover align-middle w-100 table-demographics">
+              <thead>
+                <tr>
+                  <th>Location</th>
+                  <th>Impressions</th>
+                  <th>% Total Impr</th>
+                  <th>Clicks</th>
+                  <th>% Total Clicks</th>
+                  <th>CTR</th>
+                  <th>Conversions</th>
+                  <th>% Total Conv</th>
+                  <th>Conv Rate</th>
+                  <th>Sends</th>
+                  <th>% Total Sends</th>
+                  <th>Opens</th>
+                  <th>% Total Opens</th>
+                  <th>Open Rate</th>
+                </tr>
+              </thead>
+              <tbody id="tblLocation"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-card mb-4">
+          <h2>County Segment</h2>
+          <div class="chart-holder">
+            <canvas id="countyChart"></canvas>
+          </div>
+          <div class="table-responsive mt-3">
+            <table id="dtCounty" class="table table-dark table-hover align-middle w-100 table-demographics">
+              <thead>
+                <tr>
+                  <th>County</th>
+                  <th>Impressions</th>
+                  <th>% Total Impr</th>
+                  <th>Clicks</th>
+                  <th>% Total Clicks</th>
+                  <th>CTR</th>
+                  <th>Conversions</th>
+                  <th>% Total Conv</th>
+                  <th>Conv Rate</th>
+                  <th>Sends</th>
+                  <th>% Total Sends</th>
+                  <th>Opens</th>
+                  <th>% Total Opens</th>
+                  <th>Open Rate</th>
+                </tr>
+              </thead>
+              <tbody id="tblCounty"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="section-card mb-4">
+          <h2>Designated Market Area (DMA) Segment</h2>
+          <div class="chart-holder">
+            <canvas id="dmaChart"></canvas>
+          </div>
+          <div class="table-responsive mt-3">
+            <table id="dtDMA" class="table table-dark table-hover align-middle w-100 table-demographics">
+              <thead>
+                <tr>
+                  <th>DMA</th>
+                  <th>Impressions</th>
+                  <th>% Total Impr</th>
+                  <th>Clicks</th>
+                  <th>% Total Clicks</th>
+                  <th>CTR</th>
+                  <th>Conversions</th>
+                  <th>% Total Conv</th>
+                  <th>Conv Rate</th>
+                  <th>Sends</th>
+                  <th>% Total Sends</th>
+                  <th>Opens</th>
+                  <th>% Total Opens</th>
+                  <th>Open Rate</th>
+                </tr>
+              </thead>
+              <tbody id="tblDMA"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
+  <script src="../assets/js/app.js"></script>
+</body>
+</html>

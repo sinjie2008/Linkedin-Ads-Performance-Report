@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>LinkedIn Ads Executive Dashboard (Live Demo)</title>
+
+  <!-- Vendor CSS/JS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/1.13.8/css/dataTables.bootstrap5.min.css" rel="stylesheet">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.8/js/dataTables.bootstrap5.min.js"></script>
+
+  <style>
+    /* Global dark theme overrides for Bootstrap 5 */
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial;background:#0b1220;color:#e5e7eb}
+    header{padding:12px 20px;border-bottom:1px solid #22314f;background:#0f172a}
+    header p{margin-top:4px;font-size:12px;color:#9ca3af}
+    h1{color:#e5e7eb;font-size:18px;font-weight:600}
+    h2{color:#e5e7eb;font-size:14px;font-weight:600;margin-bottom:8px}
+    h3{color:#e5e7eb;font-size:13px;font-weight:600}
+    h4,h5,h6{color:#e5e7eb;font-size:12px;font-weight:600}
+    p,li,td{color:#e5e7eb}
+
+    /* Layout */
+    .wrap{max-width:1200px;margin:auto;padding:16px}
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:12px}
+    .card{background:#111a2e;border:1px solid #22314f;border-radius:14px;padding:14px}
+    .span-3{grid-column:span 3}
+    .span-4{grid-column:span 4}
+    .span-6{grid-column:span 6}
+    .span-12{grid-column:span 12}
+    @media(max-width:900px){.span-3,.span-4,.span-6{grid-column:span 12}}
+
+    /* KPI */
+    .kpi-label{color:#9ca3af;font-size:12px;display:flex;justify-content:space-between;align-items:center}
+    .kpi-value{font-size:24px;font-weight:700;margin-top:6px;color:#ffffff}
+    .risk{color:#fecaca}
+    .note{color:#9ca3af;font-size:12px;margin-top:6px}
+
+    /* Tables */
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:8px;border-bottom:1px solid #22314f;text-align:left}
+    th{color:#c7d2fe;white-space:nowrap;background:#0f172a}
+    tbody tr:hover{background:#0f1a33}
+
+    /* Status colors */
+    .good{color:#86efac;font-weight:600}
+    .warn{color:#fde68a;font-weight:600}
+    .bad{color:#fca5a5;font-weight:600}
+
+    /* Tooltip icon */
+    .help{display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid #93c5fd;color:#93c5fd;font-size:11px;font-weight:700;cursor:pointer}
+
+    /* Bootstrap tooltip dark override */
+    .tooltip-inner{background:#020617;color:#e5e7eb;border:1px solid #22314f;font-size:12px}
+    .tooltip.bs-tooltip-top .tooltip-arrow::before{border-top-color:#020617}
+
+    /* Chart canvas fix */
+    canvas{background:#0b1220}
+
+    /* ===== DataTables dark mode fixes (IMPORTANT) ===== */
+    .dataTables_wrapper,
+    .dataTables_info,
+    .dataTables_length label,
+    .dataTables_filter label{color:#e5e7eb !important;}
+
+    .dataTables_filter input,
+    .dataTables_length select{
+      background:#0f172a !important;
+      color:#e5e7eb !important;
+      border:1px solid #22314f !important;
+    }
+
+    .dataTables_paginate .page-link{
+      background:#0f172a !important;
+      color:#e5e7eb !important;
+      border:1px solid #22314f !important;
+    }
+
+    .dataTables_paginate .page-item.active .page-link{
+      background:#2563eb !important;
+      border-color:#2563eb !important;
+      color:#ffffff !important;
+    }
+
+    .dataTables_paginate .page-item.disabled .page-link{
+      background:#0b1220 !important;
+      color:#6b7280 !important;
+    }
+
+    #parseStatus{white-space:pre-wrap}
+  </style>
+</head>
+<body>
+<header>
+  <h1>LinkedIn Ads – Executive Dashboard</h1>
+  <p>Reporting Period: <strong id="reportingPeriod">01 Mar 2025 - 31 Dec 2025</strong></p>
+</header>
+
+<div class="wrap">
+
+  <!-- CSV UPLOAD (DEMO MODE) -->
+  <div class="card mb-3">
+    <h2>Upload Campaign Performance CSV (Demo)</h2>
+    <div class="row g-2 align-items-center">
+      <div class="col-12 col-lg-6">
+        <input type="file" id="csvFile" accept=".csv" class="form-control form-control-sm" />
+      </div>
+      <div class="col-12 col-lg-6 d-flex gap-2 flex-wrap">
+        <button id="loadSample" class="btn btn-sm btn-outline-light">Load sample (comma)</button>
+        <button id="loadSampleSemicolon" class="btn btn-sm btn-outline-light">Load sample (semicolon)</button>
+      </div>
+    </div>
+    <div class="note">This demo parses CSV in-browser for testing UI only. Backend upload will replace this.</div>
+    <div id="parseStatus" class="note"></div>
+  </div>
+
+  <div class="grid">
+
+    <!-- KPI STRIP WITH EXPLANATION -->
+    <div class="card span-3">
+      <div class="kpi-label">Total Spend <span class="help" data-bs-toggle="tooltip" data-bs-placement="top" title="Total advertising cost for the selected period">i</span></div>
+      <div class="kpi-value" id="kpiSpend">$569.00</div>
+      <div class="note">How much budget was used</div>
+    </div>
+    <div class="card span-3">
+      <div class="kpi-label">Clicks <span class="help" data-bs-toggle="tooltip" data-bs-placement="top" title="Number of people who clicked the ad">i</span></div>
+      <div class="kpi-value" id="kpiClicks">1,999</div>
+      <div class="note">Shows audience interest</div>
+    </div>
+    <div class="card span-3">
+      <div class="kpi-label">CTR <span class="help" data-bs-toggle="tooltip" data-bs-placement="top" title="Click-Through Rate = clicks ÷ impressions">i</span></div>
+      <div class="kpi-value" id="kpiCtr">3.54%</div>
+      <div class="note">Measures message relevance</div>
+    </div>
+    <div class="card span-3">
+      <div class="kpi-label">Leads / Conversions <span class="help" data-bs-toggle="tooltip" data-bs-placement="top" title="People who submitted a form or completed a business action">i</span></div>
+      <div class="kpi-value risk" id="kpiLeads">0</div>
+      <div class="note">⚠ Cannot measure ROI (tracking missing)</div>
+    </div>
+
+    <!-- TREND -->
+    <div class="card span-6">
+      <h2>Clicks & CTR Trend</h2>
+      <canvas id="trendChart"></canvas>
+      <div class="note">Purpose: shows performance stability or decline over time</div>
+    </div>
+
+    <!-- SPEND VS CLICKS -->
+    <div class="card span-6">
+      <h2>Spend vs Clicks (by Campaign)</h2>
+      <canvas id="effChart"></canvas>
+      <div class="note">Purpose: identify campaigns spending money but generating weak response</div>
+    </div>
+
+    <!-- EXEC INSIGHT -->
+    <div class="card span-12">
+      <h2>Executive Insight</h2>
+      <p><strong>Main Issue:</strong> Engagement campaigns perform efficiently. Video campaigns cost more but generate weak action. No conversions are tracked.</p>
+      <p><strong>Risk:</strong> Budget decisions cannot be justified without business results.</p>
+      <p><strong>Recommended Direction:</strong> Scale engagement campaigns, reduce video spend unless awareness is the goal, and implement conversion tracking immediately.</p>
+    </div>
+
+    <!-- CAMPAIGN TABLE (MANAGEMENT READY) -->
+    <div class="card span-12">
+      <h2>Campaign Health (Management View)</h2>
+      <table id="campaignHealthTable" class="table table-dark table-hover table-sm align-middle w-100">
+        <thead>
+          <tr>
+            <th>Campaign</th>
+            <th>Objective</th>
+            <th>Status</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Spend</th>
+            <th>Impressions</th>
+            <th>Clicks</th>
+            <th>CTR</th>
+            <th>CPC</th>
+            <th>Leads</th>
+            <th>CPL</th>
+            <th>ROI Logic</th>
+            <th>Assessment</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Webinar – Engagement</td>
+            <td>Engagement</td>
+            <td>Active</td>
+            <td>01 Mar 2025</td>
+            <td>30 Apr 2025</td>
+            <td>$90</td>
+            <td>4,200</td>
+            <td>256</td>
+            <td>6.1%</td>
+            <td>$0.21</td>
+            <td>0</td>
+            <td>–</td>
+            <td>No leads → ROI not measurable</td>
+            <td class="warn">Good engagement, no business result</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note">Why these fields: management sees <strong>Spend → Leads → Cost per Lead → ROI logic → Decision</strong>. If Leads = 0, ROI is automatically <em>not measurable</em>.</div>
+    </div>
+
+    <!-- METRIC EXPLANATION -->
+    <div class="card span-12">
+      <h2>What These Metrics Mean (Non‑Marketing Explanation)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>Plain Meaning</th>
+            <th>Why Boss Should Care</th>
+            <th>How It’s Calculated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Spend</td>
+            <td>Total advertising money used</td>
+            <td>Controls budget and waste</td>
+            <td>Sum of all ad costs</td>
+          </tr>
+          <tr>
+            <td>Impressions</td>
+            <td>How many times ads were shown</td>
+            <td>Shows exposure, not success</td>
+            <td>LinkedIn delivery count</td>
+          </tr>
+          <tr>
+            <td>Clicks</td>
+            <td>People who clicked the ad</td>
+            <td>Shows real interest</td>
+            <td>LinkedIn click count</td>
+          </tr>
+          <tr>
+            <td>CTR</td>
+            <td>% of viewers who clicked</td>
+            <td>Shows message relevance</td>
+            <td>Clicks ÷ Impressions</td>
+          </tr>
+          <tr>
+            <td>CPC</td>
+            <td>Cost per click</td>
+            <td>Shows efficiency of traffic</td>
+            <td>Spend ÷ Clicks</td>
+          </tr>
+          <tr>
+            <td>Leads</td>
+            <td>Enquiries or form submissions</td>
+            <td>Actual business outcome</td>
+            <td>Tracked form / enquiry count</td>
+          </tr>
+          <tr>
+            <td>CPL</td>
+            <td>Cost per lead</td>
+            <td>Core ROI efficiency metric</td>
+            <td>Spend ÷ Leads</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="note">Rule of thumb: <strong>Clicks show interest, Leads show business value</strong>.</div>
+    </div>
+
+    <!-- ROI EXPLANATION -->
+    <div class="card span-12">
+      <h2>How ROI Is Calculated (Plain Language – Executive View)</h2>
+      <p><strong>Step 1 – Spend:</strong> Total advertising cost for the campaign.</p>
+      <p><strong>Step 2 – Leads:</strong> Number of people who submitted a form or enquiry.</p>
+      <p><strong>Step 3 – Cost per Lead (CPL):</strong> Spend ÷ Leads.</p>
+      <p><strong>Step 4 – ROI:</strong> (Revenue from leads − Spend) ÷ Spend.</p>
+      <p><strong>Current situation:</strong> Leads = 0, therefore CPL and ROI <span class="bad">cannot be calculated</span>. This is why fixing tracking is critical before scaling budget.</p>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ======================================================
+  // BUGFIX: Invalid regular expression: missing /
+  // Root cause: the regex literal for line breaks was corrupted (a real newline got inserted into /.../).
+  // Fix: normalize newlines with safe regex literals and split using '\n' (no fragile regex).
+  // ======================================================
+
+  function setStatus(msg) {
+    const el = document.getElementById('parseStatus');
+    if (el) el.textContent = msg || '';
+  }
+
+  /**
+   * CSV parser (RFC4180-ish)
+   * - Supports quoted fields
+   * - Auto-detects delimiter: ',' or ';'
+   *
+   * NOTE: LinkedIn exports can be ',' or ';' depending on locale.
+   */
+  function parseCSV(rawText) {
+    if (!rawText) return [];
+
+    // Strip UTF-8 BOM
+    let text = rawText;
+    if (text.charCodeAt(0) === 0xFEFF) text = text.slice(1);
+
+    // Normalize newlines safely (Windows CRLF / old Mac CR)
+    text = text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+
+    // Detect delimiter from header line
+    const headerLine = (text.split('\n')[0] || '').trim();
+    const commaCount = (headerLine.match(/,/g) || []).length;
+    const semiCount = (headerLine.match(/;/g) || []).length;
+    const delimiter = semiCount > commaCount ? ';' : ',';
+
+    const rows = [];
+    let row = [];
+    let field = '';
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const c = text[i];
+      const next = text[i + 1];
+
+      if (inQuotes) {
+        if (c === '"' && next === '"') {
+          field += '"';
+          i++;
+        } else if (c === '"') {
+          inQuotes = false;
+        } else {
+          field += c;
+        }
+        continue;
+      }
+
+      if (c === '"') {
+        inQuotes = true;
+      } else if (c === delimiter) {
+        row.push(field);
+        field = '';
+      } else if (c === '\n') {
+        row.push(field);
+        field = '';
+        // Skip empty trailing line
+        if (row.length === 1 && row[0] === '') {
+          row = [];
+          continue;
+        }
+        rows.push(row);
+        row = [];
+      } else {
+        field += c;
+      }
+    }
+
+    // last field
+    if (field.length > 0 || row.length > 0) {
+      row.push(field);
+      rows.push(row);
+    }
+
+    if (!rows.length) return [];
+
+    const headers = rows[0].map(h => (h || '').trim());
+    const objects = [];
+
+    for (let r = 1; r < rows.length; r++) {
+      const values = rows[r];
+      if (!values || values.every(v => (v || '').trim() === '')) continue;
+      const obj = {};
+      headers.forEach((h, idx) => {
+        obj[h] = (values[idx] ?? '').trim();
+      });
+      objects.push(obj);
+    }
+
+    setStatus(`Detected delimiter: "${delimiter}". Parsed ${objects.length} row(s).`);
+    return objects;
+  }
+
+  function toNumber(x) {
+    // Handles "1,234" and "$1,234.56" (US style). If your CSV uses 1.234,56 please tell me.
+    if (x == null) return 0;
+    const s = String(x).replace(/[$,]/g, '').trim();
+    const n = Number(s);
+    return Number.isFinite(n) ? n : 0;
+  }
+
+  function calculateCTR(clicks, impressions) {
+    return impressions > 0 ? ((clicks / impressions) * 100).toFixed(2) : '0.00';
+  }
+
+  function calculateCPC(spend, clicks) {
+    return clicks > 0 ? (spend / clicks).toFixed(2) : null;
+  }
+
+  function calculateCPL(spend, leads) {
+    return leads > 0 ? (spend / leads).toFixed(2) : null;
+  }
+
+  function fmtMoney(n) {
+    return `$${Number(n).toFixed(2)}`;
+  }
+
+  function safeGet(obj, keys, fallback = '') {
+    for (const k of keys) {
+      if (obj[k] != null && String(obj[k]).trim() !== '') return obj[k];
+    }
+    return fallback;
+  }
+
+  // ======================================================
+  // Init UI components once
+  // ======================================================
+
+  let campaignTable = null;
+  let trendChart = null;
+  let effChart = null;
+
+  function initCharts() {
+    const trendCtx = document.getElementById('trendChart');
+    trendChart = new Chart(trendCtx, {
+      type: 'line',
+      data: {
+        labels: ['Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+        datasets: [
+          { label: 'Clicks', data: [322,375,202,12,44,68,246,83,509,138] },
+          { label: 'CTR (%)', data: [7.6,5.8,0.9,0.26,1.1,1.1,3.6,2.0,6.2,3.5] }
+        ]
+      }
+    });
+
+    const effCtx = document.getElementById('effChart');
+    effChart = new Chart(effCtx, {
+      type: 'bar',
+      data: {
+        labels: ['Engagement','Video','Awareness'],
+        datasets: [
+          { label: 'Spend ($)', data: [178,180,120] },
+          { label: 'Clicks', data: [850,102,420] }
+        ]
+      }
+    });
+  }
+
+  function initTooltips() {
+    const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    [...tooltipTriggerList].forEach(el => new bootstrap.Tooltip(el));
+  }
+
+  function initDataTable() {
+    campaignTable = $('#campaignHealthTable').DataTable({
+      paging: true,
+      pageLength: 5,
+      lengthChange: true,
+      searching: true,
+      info: true,
+      ordering: true,
+      order: [[5, 'desc']],
+      language: {
+        search: "Search campaigns:",
+        lengthMenu: "Show _MENU_ campaigns",
+        info: "Showing _START_ to _END_ of _TOTAL_ campaigns"
+      },
+      columnDefs: [
+        { targets: [5,6,7,8,9,10,11], className: 'text-end' }
+      ],
+      destroy: true
+    });
+  }
+
+  function applyCampaignRows(rows) {
+    if (!campaignTable) return;
+
+    campaignTable.clear();
+
+    let totalSpend = 0;
+    let totalClicks = 0;
+    let totalImpr = 0;
+    let totalLeads = 0;
+
+    let minStart = null;
+    let maxEnd = null;
+
+    rows.forEach(r => {
+      const campaign = safeGet(r, ['Campaign Name','Campaign'], '');
+      const objective = safeGet(r, ['Objective'], '');
+      const status = safeGet(r, ['Status'], '');
+      const startDate = safeGet(r, ['Start Date','StartDate','Start'], '');
+      const endDate = safeGet(r, ['End Date','EndDate','End'], '');
+
+      const spend = toNumber(safeGet(r, ['Spend','Cost'], 0));
+      const impressions = Math.round(toNumber(safeGet(r, ['Impressions'], 0)));
+      const clicks = Math.round(toNumber(safeGet(r, ['Clicks'], 0)));
+      const leads = Math.round(toNumber(safeGet(r, ['Leads','Conversions'], 0)));
+
+      const ctr = calculateCTR(clicks, impressions);
+      const cpc = calculateCPC(spend, clicks);
+      const cpl = calculateCPL(spend, leads);
+
+      totalSpend += spend;
+      totalClicks += clicks;
+      totalImpr += impressions;
+      totalLeads += leads;
+
+      if (startDate) minStart = minStart ? (startDate < minStart ? startDate : minStart) : startDate;
+      if (endDate) maxEnd = maxEnd ? (endDate > maxEnd ? endDate : maxEnd) : endDate;
+
+      const roiLogic = leads > 0 ? 'Measurable' : 'No leads → ROI not measurable';
+      const assessment = leads > 0 ? 'Has business result' : 'No business result';
+
+      campaignTable.row.add([
+        campaign,
+        objective,
+        status,
+        startDate,
+        endDate,
+        fmtMoney(spend),
+        impressions,
+        clicks,
+        `${ctr}%`,
+        cpc == null ? '–' : fmtMoney(cpc),
+        leads,
+        cpl == null ? '–' : fmtMoney(cpl),
+        roiLogic,
+        assessment
+      ]);
+    });
+
+    campaignTable.draw();
+
+    document.getElementById('kpiSpend').textContent = fmtMoney(totalSpend);
+    document.getElementById('kpiClicks').textContent = totalClicks.toLocaleString();
+    document.getElementById('kpiCtr').textContent = `${calculateCTR(totalClicks, totalImpr)}%`;
+
+    const kpiLeads = document.getElementById('kpiLeads');
+    kpiLeads.textContent = totalLeads.toLocaleString();
+    kpiLeads.classList.toggle('risk', totalLeads === 0);
+
+    const periodEl = document.getElementById('reportingPeriod');
+    if (periodEl && (minStart || maxEnd)) {
+      periodEl.textContent = `${minStart || '—'} – ${maxEnd || '—'}`;
+    }
+
+    setStatus(`${document.getElementById('parseStatus').textContent}\nLoaded ${rows.length} row(s). Total Spend: ${fmtMoney(totalSpend)}. Total Clicks: ${totalClicks.toLocaleString()}. Leads: ${totalLeads.toLocaleString()}.`);
+  }
+
+  function validateRequiredColumns(rows) {
+    if (!rows.length) return { ok: false, message: 'CSV has no rows.' };
+    const sample = rows[0];
+
+    const required = [
+      { key: ['Campaign Name','Campaign'], label: 'Campaign Name' },
+      { key: ['Spend','Cost'], label: 'Spend' },
+      { key: ['Impressions'], label: 'Impressions' },
+      { key: ['Clicks'], label: 'Clicks' }
+    ];
+
+    const missing = [];
+    for (const r of required) {
+      const found = r.key.some(k => Object.prototype.hasOwnProperty.call(sample, k));
+      if (!found) missing.push(r.label);
+    }
+
+    if (missing.length) {
+      return {
+        ok: false,
+        message: `Missing required column(s): ${missing.join(', ')}.\nTip: export "Campaign Performance" report from LinkedIn Campaign Manager.`
+      };
+    }
+
+    return { ok: true, message: '' };
+  }
+
+  function handleCsvText(text) {
+    let rows;
+    try {
+      rows = parseCSV(text);
+    } catch (err) {
+      setStatus(`Parse failed: ${String(err)}`);
+      return;
+    }
+
+    const check = validateRequiredColumns(rows);
+    if (!check.ok) {
+      setStatus(check.message);
+      return;
+    }
+
+    applyCampaignRows(rows);
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initTooltips();
+    initCharts();
+    initDataTable();
+
+    const csvInput = document.getElementById('csvFile');
+    csvInput?.addEventListener('change', e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = evt => handleCsvText(String(evt.target?.result ?? ''));
+      reader.readAsText(file);
+    });
+
+    // Test case 1: Comma + quotes + comma inside quotes
+    document.getElementById('loadSample')?.addEventListener('click', () => {
+      const sample = [
+        'Campaign Name,Objective,Status,Start Date,End Date,Spend,Impressions,Clicks,Leads',
+        '"Webinar – Engagement",Engagement,Active,2025-03-01,2025-04-30,90,4200,256,0',
+        '"Video Views – Test",Video Views,Completed,2025-05-01,2025-05-31,180,22000,102,0',
+        '"Brand Awareness",Awareness,Active,2025-06-01,2025-12-31,120,30000,420,0',
+        '"Quoted, Campaign",Engagement,Active,2025-07-01,2025-07-31,10,1000,25,1'
+      ].join('\n');
+      handleCsvText(sample);
+    });
+
+    // Test case 2: Semicolon delimiter + Windows CRLF
+    document.getElementById('loadSampleSemicolon')?.addEventListener('click', () => {
+      const sample = [
+        'Campaign Name;Objective;Status;Start Date;End Date;Spend;Impressions;Clicks;Leads',
+        '"Semicolon Campaign";Engagement;Active;2025-08-01;2025-08-31;55;8000;120;2',
+        '"Another; Name";Awareness;Active;2025-09-01;2025-09-30;10;1000;5;0'
+      ].join('\r\n');
+      handleCsvText(sample);
+    });
+  });
+</script>
+</body>
+</html>
