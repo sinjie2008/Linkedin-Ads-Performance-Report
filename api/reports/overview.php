@@ -23,7 +23,7 @@ if (!$meta['campaign']['available']) {
         'success' => true,
         'data' => [
             'available' => false,
-            'message' => 'Campaign CSV not uploaded yet. Upload data to unlock KPIs and charts.',
+            'message' => 'No active CSV bundle uploaded yet. Upload a bundle to unlock KPIs and charts.',
             'summary' => null,
             'rows' => [],
             'trend' => [

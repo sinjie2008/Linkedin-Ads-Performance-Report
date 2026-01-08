@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -13,7 +13,7 @@
 <body data-page="settings">
   <nav class="navbar navbar-expand-lg navbar-dark">
     <div class="container">
-      <a class="navbar-brand" href="index.html">LinkedIn Executive Dashboard <span class="brand-badge">CEO</span></a>
+      <a class="navbar-brand" href="index.html">LinkedIn Executive Dashboard</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -56,6 +56,13 @@
           </div>
           <div class="col-12">
             <button class="btn btn-outline-light" type="submit">Save Settings</button>
+          </div>
+          <div class="col-12">
+            <div class="d-flex flex-wrap align-items-center gap-3">
+              <button class="btn btn-outline-light" type="button" id="geminiTestButton">Test API</button>
+              <div id="geminiTestStatus" class="flex-grow-1" aria-live="polite"></div>
+            </div>
+            <div class="form-text text-muted mt-2">Runs a short prompt to confirm the Gemini API key is working.</div>
           </div>
         </form>
       </div>

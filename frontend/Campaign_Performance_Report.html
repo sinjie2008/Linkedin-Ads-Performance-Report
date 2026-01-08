@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -14,7 +14,7 @@
 <body data-page="campaign">
   <nav class="navbar navbar-expand-lg navbar-dark">
     <div class="container">
-      <a class="navbar-brand" href="index.html">LinkedIn Executive Dashboard <span class="brand-badge">CEO</span></a>
+      <a class="navbar-brand" href="index.html">LinkedIn Executive Dashboard</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -37,6 +37,9 @@
         <div>
           <h1 class="mb-1">Campaign Performance Report</h1>
           <p class="text-muted mb-0">Reporting window: <span id="dateRange">--</span></p>
+        </div>
+        <div class="d-flex align-items-center gap-2 mt-2 mt-sm-0">
+          <a class="download-pill" href="../api/reports/download.php?type=campaign" download>Download CSV</a>
         </div>
       </div>
 

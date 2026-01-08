@@ -187,6 +187,30 @@ a:hover {
   color: #fecaca;
 }
 
+.download-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #4fd1c5;
+  border: 1px solid #4fd1c5;
+  color: #04101f;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  letter-spacing: 0.02em;
+}
+
+.download-pill:hover,
+.download-pill:focus {
+  background: #4fd1c5;
+  border-color: #4fd1c5;
+  color: #04101f;
+  text-decoration: none;
+}
+
 .chart-holder {
   height: 280px;
 }

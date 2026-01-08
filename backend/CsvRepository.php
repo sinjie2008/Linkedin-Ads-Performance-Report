@@ -1,42 +1,97 @@
 <?php
 
+require_once __DIR__ . '/BundleRepository.php';
+
 class CsvRepository
 {
-    private string $storagePath;
+    private BundleRepository $bundleRepository;
+    private ?array $activeBundle;
 
-    public function __construct(string $storagePath)
+    public function __construct(BundleRepository $bundleRepository)
     {
-        $this->storagePath = rtrim($storagePath, DIRECTORY_SEPARATOR);
+        $this->bundleRepository = $bundleRepository;
+        $this->activeBundle = null;
+    }
+
+    public function getActiveBundle(): ?array
+    {
+        if ($this->activeBundle === null) {
+            $this->activeBundle = $this->bundleRepository->getLatestActiveBundle();
+        }
+
+        return $this->activeBundle;
     }
 
     public function getPath(string $type): string
     {
+        $bundleDir = $this->getActiveBundleDirectory();
+        if ($bundleDir === null) {
+            return '';
+        }
+
+        return $bundleDir . DIRECTORY_SEPARATOR . $this->getFilename($type);
+    }
+
+    private function getFilename(string $type): string
+    {
         switch ($type) {
             case 'campaign':
-                return $this->storagePath . DIRECTORY_SEPARATOR . 'campaign.csv';
+                return 'campaign.csv';
             case 'creative':
-                return $this->storagePath . DIRECTORY_SEPARATOR . 'creative.csv';
+                return 'creative.csv';
             case 'demographics':
-                return $this->storagePath . DIRECTORY_SEPARATOR . 'demographics.csv';
+                return 'demographics.csv';
             default:
                 throw new InvalidArgumentException('Unknown CSV type.');
         }
     }
 
+    private function getActiveBundleDirectory(): ?string
+    {
+        $bundle = $this->getActiveBundle();
+        if (!$bundle || empty($bundle['bundle_id'])) {
+            return null;
+        }
+
+        return $this->bundleRepository->getBundlePath($bundle['bundle_id']);
+    }
+
     public function hasCsv(string $type): bool
     {
         $path = $this->getPath($type);
+        if ($path === '') {
+            return false;
+        }
         return is_file($path) && filesize($path) > 0;
     }
 
     public function getMeta(string $type): array
     {
+        $bundle = $this->getActiveBundle();
+        $bundleId = $bundle['bundle_id'] ?? null;
+        $bundleStatus = $bundle['status'] ?? null;
+        $bundleCreated = $bundle['created_at'] ?? null;
+
+        if ($bundleId === null) {
+            return [
+                'available' => false,
+                'last_modified' => null,
+                'size' => 0,
+                'bundle_id' => null,
+                'bundle_status' => null,
+                'bundle_created_at' => null,
+            ];
+        }
+
         $path = $this->getPath($type);
         if (!is_file($path)) {
             return [
                 'available' => false,
                 'last_modified' => null,
                 'size' => 0,
+                'bundle_id' => $bundleId,
+                'bundle_status' => $bundleStatus,
+                'bundle_created_at' => $bundleCreated,
             ];
         }
 
@@ -44,6 +99,9 @@ class CsvRepository
             'available' => true,
             'last_modified' => date('Y-m-d H:i:s', filemtime($path)),
             'size' => filesize($path),
+            'bundle_id' => $bundleId,
+            'bundle_status' => $bundleStatus,
+            'bundle_created_at' => $bundleCreated,
         ];
     }
 
@@ -77,6 +135,12 @@ class CsvRepository
     private function parseFile(string $type): array
     {
         $path = $this->getPath($type);
+        if ($path === '') {
+            app_log_debug('BACKEND', 'CsvRepository', 'BundleMissing', 'No active CSV bundle available.', [
+                'type' => $type,
+            ]);
+            return [];
+        }
         if (!is_file($path)) {
             app_log_debug('BACKEND', 'CsvRepository', 'CsvMissing', 'CSV file missing.', [
                 'type' => $type,
@@ -108,6 +172,12 @@ class CsvRepository
     private function readRaw(string $type): string
     {
         $path = $this->getPath($type);
+        if ($path === '') {
+            app_log_debug('BACKEND', 'CsvRepository', 'BundleMissing', 'No active CSV bundle available.', [
+                'type' => $type,
+            ]);
+            return '';
+        }
         if (!is_file($path)) {
             app_log_debug('BACKEND', 'CsvRepository', 'CsvMissing', 'CSV file missing.', [
                 'type' => $type,

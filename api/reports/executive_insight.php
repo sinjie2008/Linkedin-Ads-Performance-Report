@@ -20,8 +20,8 @@ if ($repo->hasCsv('campaign')) {
     $report = $service->buildReport($rows);
     $summary = $report['summary'];
 } else {
-    app_log_warn('API', 'ReportsExecutiveInsight', 'DataUnavailable', 'Campaign CSV not available for insight.');
-    $notes[] = 'Campaign CSV missing.';
+    app_log_warn('API', 'ReportsExecutiveInsight', 'DataUnavailable', 'Active CSV bundle not available for insight.');
+    $notes[] = 'No active CSV bundle available.';
 }
 
 $settingsRepo = new SettingsRepository(__DIR__ . '/../../storage/settings');

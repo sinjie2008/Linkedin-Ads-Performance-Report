@@ -9,7 +9,7 @@ if (!$repo->hasCsv('demographics')) {
         'success' => true,
         'data' => [
             'available' => false,
-            'message' => 'Demographics CSV not uploaded yet.',
+            'message' => 'No active CSV bundle uploaded yet.',
             'sections' => [],
         ],
     ]);
@@ -23,7 +23,7 @@ if ($raw === '') {
         'success' => true,
         'data' => [
             'available' => false,
-            'message' => 'Demographics CSV could not be read.',
+            'message' => 'Demographics CSV could not be read from the active bundle.',
             'sections' => [],
             'meta' => $meta,
         ],

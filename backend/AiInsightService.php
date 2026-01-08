@@ -57,6 +57,16 @@ class AiInsightService
         ];
     }
 
+    public function testGemini(string $apiKey): array
+    {
+        if ($apiKey === '') {
+            return ['ok' => false, 'error' => 'Gemini API key is missing.'];
+        }
+
+        $prompt = 'Reply with "OK".';
+        return $this->callGemini($apiKey, $prompt);
+    }
+
     private function buildPrompt(array $summary, array $notes): string
     {
         $lines = [];

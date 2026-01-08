@@ -9,7 +9,7 @@ if (!$repo->hasCsv('campaign')) {
         'success' => true,
         'data' => [
             'available' => false,
-            'message' => 'Campaign CSV not uploaded yet.',
+            'message' => 'No active CSV bundle uploaded yet.',
             'summary' => null,
             'rows' => [],
             'trend' => [

@@ -4,3 +4,9 @@ demographics_report.csv
 storage/csv/campaign.csv
 storage/csv/creative.csv
 storage/csv/demographics.csv
+storage/csv_bundles/index.json
+storage/csv_bundles/BDL-20260108-084929/campaign.csv
+storage/csv_bundles/BDL-20260108-084929/creative.csv
+storage/csv_bundles/BDL-20260108-084929/demographics.csv
+storage/csv_bundles/BDL-20260108-084929/meta.json
+storage/settings/gemini.json

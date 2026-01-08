@@ -9,7 +9,7 @@ if (!$repo->hasCsv('creative')) {
         'success' => true,
         'data' => [
             'available' => false,
-            'message' => 'Creative CSV not uploaded yet.',
+            'message' => 'No active CSV bundle uploaded yet.',
             'summary' => null,
             'rows' => [],
         ],

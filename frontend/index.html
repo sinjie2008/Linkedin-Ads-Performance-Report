@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -13,7 +13,7 @@
 <body data-page="overview">
   <nav class="navbar navbar-expand-lg navbar-dark">
     <div class="container">
-      <a class="navbar-brand" href="index.html">LinkedIn Executive Dashboard <span class="brand-badge">CEO</span></a>
+      <a class="navbar-brand" href="index.html">LinkedIn Executive Dashboard</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -37,11 +37,9 @@
           <h1 class="mb-1">Overall Executive Dashboard</h1>
           <p class="text-muted mb-0">Reporting Period: <span id="dateRange">--</span></p>
         </div>
-        <div class="d-flex gap-2 align-items-center">
-          <span id="creativeStatus" class="status-pill">Creative CSV ok</span>
-          <span id="demographicStatus" class="status-pill">Demographics CSV ok</span>
-        </div>
       </div>
+
+      <div id="dataStatus" class="mb-4"></div>
 
       <div class="overview-summary-grid mb-4" id="overviewSummary">
         <div class="overview-summary-group">
@@ -160,8 +158,6 @@
           </div>
         </div>
       </div>
-
-      <div id="dataStatus" class="mb-4"></div>
 
       <div class="row g-4 mb-4" id="overviewCharts">
         <div class="col-12">
@@ -360,6 +356,12 @@
                 <td>Cost per lead</td>
                 <td>Measures demand efficiency</td>
                 <td>Spend / Leads</td>
+              </tr>
+              <tr>
+                <td>ROI</td>
+                <td>Revenue returned per $1 spent</td>
+                <td>Shows payoff of ad spend</td>
+                <td>Conversion Value / Spend</td>
               </tr>
             </tbody>
           </table>

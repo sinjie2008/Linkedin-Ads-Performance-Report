@@ -323,6 +323,71 @@
     return formatCpl(value);
   };
 
+  const hasDataTables = () => {
+    return !!(
+      window.jQuery &&
+      window.jQuery.fn &&
+      (window.jQuery.fn.dataTable || window.jQuery.fn.DataTable)
+    );
+  };
+
+  const safeIsDataTable = ($table) => {
+    try {
+      const $ = window.jQuery;
+      if ($ && $.fn && $.fn.dataTable && typeof $.fn.dataTable.isDataTable === 'function') {
+        return $.fn.dataTable.isDataTable($table[0]);
+      }
+      if (typeof window.DataTable !== 'undefined' && typeof window.DataTable.isDataTable === 'function') {
+        return window.DataTable.isDataTable($table[0]);
+      }
+      return false;
+    } catch (err) {
+      return false;
+    }
+  };
+
+  const initDataTable = (tableId, options = {}) => {
+    if (!hasDataTables()) {
+      return;
+    }
+
+    const $ = window.jQuery;
+    const $table = $('#' + tableId);
+    if (!$table.length) {
+      return;
+    }
+
+    if (safeIsDataTable($table)) {
+      try {
+        $table.DataTable().clear().destroy();
+      } catch (err) {
+        return;
+      }
+    }
+
+    $table.DataTable({
+      pageLength: 10,
+      scrollX: true,
+      scrollCollapse: true,
+      autoWidth: false,
+      fixedHeader: false,
+      order: [[3, 'desc']],
+      columnDefs: [
+        { targets: 0, width: '240px', className: 'dt-body-left dt-head-left' },
+        { targets: '_all', className: 'dt-body-left dt-head-left' },
+      ],
+      drawCallback: function () {
+        const api = this.api();
+        $(api.table().header()).find('th').css({
+          'white-space': 'nowrap',
+          'word-break': 'normal',
+          height: 'auto',
+        });
+      },
+      ...options,
+    });
+  };
+
   const renderCampaignIdLink = (value, type, row) => {
     const rawValue = value === null || value === undefined ? '' : String(value).trim();
     const rowValue = row && row.campaign_id !== null && row.campaign_id !== undefined
@@ -1384,70 +1449,6 @@
       return map;
     };
 
-    const hasDataTables = () => {
-      return !!(
-        window.jQuery &&
-        window.jQuery.fn &&
-        (window.jQuery.fn.dataTable || window.jQuery.fn.DataTable)
-      );
-    };
-
-    const safeIsDataTable = ($table) => {
-      try {
-        const $ = window.jQuery;
-        if ($ && $.fn && $.fn.dataTable && typeof $.fn.dataTable.isDataTable === 'function') {
-          return $.fn.dataTable.isDataTable($table[0]);
-        }
-        if (typeof window.DataTable !== 'undefined' && typeof window.DataTable.isDataTable === 'function') {
-          return window.DataTable.isDataTable($table[0]);
-        }
-        return false;
-      } catch (err) {
-        return false;
-      }
-    };
-
-    const initDataTable = (tableId) => {
-      if (!hasDataTables()) {
-        return;
-      }
-
-      const $ = window.jQuery;
-      const $table = $('#' + tableId);
-      if (!$table.length) {
-        return;
-      }
-
-      if (safeIsDataTable($table)) {
-        try {
-          $table.DataTable().clear().destroy();
-        } catch (err) {
-          return;
-        }
-      }
-
-      $table.DataTable({
-        pageLength: 10,
-        scrollX: true,
-        scrollCollapse: true,
-        autoWidth: false,
-        fixedHeader: false,
-        order: [[3, 'desc']],
-        columnDefs: [
-          { targets: 0, width: '240px', className: 'dt-body-left dt-head-left' },
-          { targets: '_all', className: 'dt-body-left dt-head-left' },
-        ],
-        drawCallback: function () {
-          const api = this.api();
-          $(api.table().header()).find('th').css({
-            'white-space': 'nowrap',
-            'word-break': 'normal',
-            height: 'auto',
-          });
-        },
-      });
-    };
-
     const fillTable = (tbodyId, map, limit) => {
       const tbody = document.getElementById(tbodyId);
       if (!tbody) {
@@ -1722,90 +1723,296 @@
   };
 
   const initUploads = async () => {
-    const statusRes = await fetchJson('/api/reports/status.php');
-    const status = statusRes.data || {};
+    const form = document.getElementById('bundleUploadForm');
+    const campaignInput = document.getElementById('bundleCampaignFile');
+    const creativeInput = document.getElementById('bundleCreativeFile');
+    const demographicsInput = document.getElementById('bundleDemographicsFile');
+    const submitButton = document.getElementById('bundleUploadButton');
+    const statusEl = document.getElementById('bundleUploadStatus');
+    const activeBadge = document.getElementById('activeBundleStatus');
+    const tableBody = document.getElementById('bundleHistoryBody');
+    const tableId = 'bundleHistoryTable';
 
-    logInfo('Uploads', 'StatusLoaded', 'Upload status loaded.', {
-      campaign_available: status.campaign && status.campaign.available,
-      creative_available: status.creative && status.creative.available,
-      demographics_available: status.demographics && status.demographics.available,
-    });
-
-    const updateStatus = (id, meta) => {
-      const el = document.getElementById(id);
-      if (!el) {
-        return;
+    const updateButtonState = () => {
+      const ready = !!(
+        campaignInput &&
+        creativeInput &&
+        demographicsInput &&
+        campaignInput.files.length &&
+        creativeInput.files.length &&
+        demographicsInput.files.length
+      );
+      if (submitButton) {
+        submitButton.disabled = !ready;
       }
-      if (!meta || !meta.available) {
-        el.innerHTML = '<span class="status-pill off">Missing</span>';
-        return;
-      }
-      el.innerHTML = `<span class="status-pill">Uploaded ${meta.last_modified}</span>`;
     };
 
-    updateStatus('campaignStatus', status.campaign);
-    updateStatus('creativeStatus', status.creative);
-    updateStatus('demographicsStatus', status.demographics);
+    const setStatusMessage = (message, tone = 'info') => {
+      if (!statusEl) {
+        return;
+      }
+      if (!message) {
+        statusEl.innerHTML = '';
+        return;
+      }
+      const classes = tone === 'error'
+        ? 'alert-panel'
+        : tone === 'ok'
+          ? 'status-pill'
+          : 'status-pill pending';
+      statusEl.innerHTML = `<div class="${classes}">${escapeHtml(message)}</div>`;
+    };
 
-    const bindUpload = (formId, endpoint, statusId) => {
-      const form = document.getElementById(formId);
-      if (!form) {
+    const setActiveBadge = (bundleId) => {
+      if (!activeBadge) {
+        return;
+      }
+      if (bundleId) {
+        activeBadge.textContent = `Active ${bundleId}`;
+        activeBadge.className = 'status-pill';
+      } else {
+        activeBadge.textContent = 'No active bundle';
+        activeBadge.className = 'status-pill pending';
+      }
+    };
+
+    const renderBundles = (bundles) => {
+      if (!tableBody) {
         return;
       }
 
+      if (!Array.isArray(bundles) || bundles.length === 0) {
+        if (!hasDataTables()) {
+          tableBody.innerHTML = `
+            <tr>
+              <td class="text-muted">No bundles uploaded yet.</td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+              <td></td>
+            </tr>
+          `;
+          return;
+        }
+        tableBody.innerHTML = '';
+        return;
+      }
+
+      tableBody.innerHTML = bundles.map((bundle) => {
+        const bundleId = bundle.bundle_id || '';
+        const createdAt = bundle.created_at || '';
+        const files = bundle.files || {};
+        const campaignName = files.campaign || '--';
+        const creativeName = files.creative || '--';
+        const demographicsName = files.demographics || '--';
+        const status = String(bundle.status || 'active').toLowerCase();
+        const statusLabel = status === 'deleted' ? 'Disabled' : 'Active';
+        const statusClass = status === 'deleted' ? 'status-pill pending' : 'status-pill';
+        const restoreDisabled = status === 'active' ? 'disabled' : '';
+        const safeId = escapeHtml(bundleId);
+
+        return `
+          <tr>
+            <td>${safeId}</td>
+            <td>${escapeHtml(createdAt)}</td>
+            <td>${escapeHtml(campaignName)}</td>
+            <td>${escapeHtml(creativeName)}</td>
+            <td>${escapeHtml(demographicsName)}</td>
+            <td><span class="${statusClass}">${statusLabel}</span></td>
+            <td>
+              <div class="d-flex gap-2">
+                <button class="btn btn-sm btn-danger" data-action="delete" data-bundle-id="${safeId}">Delete</button>
+                <button class="btn btn-sm btn-outline-light" data-action="restore" data-bundle-id="${safeId}" ${restoreDisabled}>Restore</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    };
+
+    const refreshBundles = async () => {
+      let payload;
+      try {
+        payload = await fetchJson('/api/bundles/list/');
+      } catch (err) {
+        logError('Uploads', 'ListFailed', 'Failed to load bundle history.', {
+          error: err ? formatLogValue(err) : 'unknown',
+        });
+        setStatusMessage('Unable to load bundle history.', 'error');
+        return;
+      }
+
+      if (!payload.success) {
+        setStatusMessage(payload.message || 'Unable to load bundle history.', 'error');
+        return;
+      }
+
+      const data = payload.data || {};
+      const bundles = Array.isArray(data.bundles) ? data.bundles : [];
+
+      if (hasDataTables()) {
+        const $ = window.jQuery;
+        const $table = $('#' + tableId);
+        if ($table.length && safeIsDataTable($table)) {
+          try {
+            $table.DataTable().clear().destroy();
+          } catch (err) {
+            // no-op
+          }
+        }
+      }
+
+      renderBundles(bundles);
+      initDataTable(tableId, {
+        order: [[1, 'desc']],
+        language: {
+          emptyTable: 'No bundles uploaded yet.',
+        },
+        columnDefs: [
+          { targets: 0, width: '240px', className: 'dt-body-left dt-head-left' },
+          { targets: 6, orderable: false },
+          { targets: '_all', className: 'dt-body-left dt-head-left' },
+        ],
+      });
+
+      const activeId = data.latest_active_bundle_id
+        || (bundles.find((bundle) => String(bundle.status || '').toLowerCase() === 'active') || {}).bundle_id
+        || null;
+      setActiveBadge(activeId);
+    };
+
+    const callAction = async (endpoint, bundleId) => {
+      let payload;
+      try {
+        payload = await fetchJson(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bundle_id: bundleId }),
+        });
+      } catch (err) {
+        logError('Uploads', 'ActionFailed', 'Bundle action failed.', {
+          endpoint,
+          bundle_id: bundleId,
+          error: err ? formatLogValue(err) : 'unknown',
+        });
+        setStatusMessage('Bundle action failed.', 'error');
+        return;
+      }
+
+      if (!payload.success) {
+        setStatusMessage(payload.message || 'Bundle action failed.', 'error');
+        return;
+      }
+
+      await refreshBundles();
+    };
+
+    if (campaignInput) {
+      campaignInput.addEventListener('change', updateButtonState);
+    }
+    if (creativeInput) {
+      creativeInput.addEventListener('change', updateButtonState);
+    }
+    if (demographicsInput) {
+      demographicsInput.addEventListener('change', updateButtonState);
+    }
+
+    if (form) {
       form.addEventListener('submit', async (event) => {
         event.preventDefault();
-        const fileInput = form.querySelector('input[type="file"]');
-        if (!fileInput || !fileInput.files.length) {
-          logWarn('Uploads', 'MissingFile', 'Upload attempted without a file.', {
-            endpoint,
-          });
-          alert('Please choose a CSV file.');
+
+        if (!campaignInput || !creativeInput || !demographicsInput) {
+          setStatusMessage('Upload inputs are missing.', 'error');
           return;
         }
 
-        const fileMeta = fileInput.files[0];
-        logInfo('Uploads', 'UploadStart', 'Upload started.', {
-          endpoint,
-          file_size: fileMeta ? fileMeta.size : 0,
-          file_type: fileMeta ? fileMeta.type : 'unknown',
-        });
+        if (!campaignInput.files.length || !creativeInput.files.length || !demographicsInput.files.length) {
+          setStatusMessage('Select all three CSV files before uploading.', 'error');
+          return;
+        }
 
         const formData = new FormData();
-        formData.append('file', fileInput.files[0]);
+        formData.append('campaign', campaignInput.files[0]);
+        formData.append('creative', creativeInput.files[0]);
+        formData.append('demographics', demographicsInput.files[0]);
 
-        const payload = await fetchJson(endpoint, {
-          method: 'POST',
-          body: formData,
+        logInfo('Uploads', 'BundleUploadStart', 'Bundle upload started.', {
+          campaign_size: campaignInput.files[0].size,
+          creative_size: creativeInput.files[0].size,
+          demographics_size: demographicsInput.files[0].size,
         });
-        if (!payload.success) {
-          logWarn('Uploads', 'UploadFailed', 'Upload failed.', {
-            endpoint,
-            message: payload.message,
+
+        let payload;
+        try {
+          payload = await fetchJson('/api/bundles/upload/', {
+            method: 'POST',
+            body: formData,
           });
-          alert(payload.message || 'Upload failed.');
+        } catch (err) {
+          logError('Uploads', 'BundleUploadFailed', 'Bundle upload failed.', {
+            error: err ? formatLogValue(err) : 'unknown',
+          });
+          setStatusMessage('Bundle upload failed.', 'error');
           return;
         }
 
-        const refreshed = await fetchJson('/api/reports/status.php');
-        updateStatus(statusId, refreshed.data[statusId.replace('Status', '')]);
-        logInfo('Uploads', 'UploadComplete', 'Upload completed.', {
-          endpoint,
-        });
-        alert('Upload completed.');
-      });
-    };
+        if (!payload.success) {
+          setStatusMessage(payload.message || 'Bundle upload failed.', 'error');
+          return;
+        }
 
-    bindUpload('uploadCampaignForm', '/api/uploads/upload_campaign.php', 'campaignStatus');
-    bindUpload('uploadCreativeForm', '/api/uploads/upload_creative.php', 'creativeStatus');
-    bindUpload('uploadDemographicsForm', '/api/uploads/upload_demographics.php', 'demographicsStatus');
+        const bundleId = payload.data && payload.data.bundle_id ? payload.data.bundle_id : 'Bundle';
+        setStatusMessage(`${bundleId} uploaded successfully.`, 'ok');
+        form.reset();
+        updateButtonState();
+        await refreshBundles();
+      });
+    }
+
+    const table = document.getElementById(tableId);
+    if (table) {
+      table.addEventListener('click', async (event) => {
+        const target = event.target.closest('button[data-action]');
+        if (!target) {
+          return;
+        }
+
+        const action = target.dataset.action;
+        const bundleId = target.dataset.bundleId;
+        if (!bundleId) {
+          return;
+        }
+
+        if (action === 'delete') {
+          const confirmed = window.confirm(`Permanently delete bundle ${bundleId}? This cannot be undone.`);
+          if (!confirmed) {
+            return;
+          }
+          await callAction('/api/bundles/delete/', bundleId);
+          return;
+        }
+
+        if (action === 'restore') {
+          await callAction('/api/bundles/restore/', bundleId);
+        }
+      });
+    }
+
+    updateButtonState();
+    await refreshBundles();
   };
 
   const initSettings = async () => {
     const statusRes = await fetchJson('/api/settings/status.php');
     const data = statusRes.data || {};
+    let hasStoredKey = Boolean(data.has_key);
     const enabledToggle = document.getElementById('enableGemini');
     const statusEl = document.getElementById('geminiStatus');
+    const apiKeyInput = document.getElementById('geminiKey');
+    const testButton = document.getElementById('geminiTestButton');
+    const testStatus = document.getElementById('geminiTestStatus');
 
     logInfo('Settings', 'StatusLoaded', 'Settings status loaded.', {
       enabled: data.enabled,
@@ -1820,6 +2027,84 @@
       statusEl.innerHTML = data.has_key
         ? '<span class="status-pill">Key configured</span>'
         : '<span class="status-pill off">No key</span>';
+    }
+
+    const setTestStatus = (message, tone = 'pending') => {
+      if (!testStatus) {
+        return;
+      }
+      if (!message) {
+        testStatus.innerHTML = '';
+        return;
+      }
+      const safeMessage = escapeHtml(message);
+      const className = tone === 'error'
+        ? 'alert-panel'
+        : tone === 'ok'
+          ? 'status-pill'
+          : 'status-pill pending';
+      testStatus.innerHTML = `<div class="${className}">${safeMessage}</div>`;
+    };
+
+    if (testStatus) {
+      setTestStatus('Awaiting test.', 'pending');
+    }
+
+    if (testButton) {
+      testButton.addEventListener('click', async () => {
+        const apiKey = apiKeyInput ? apiKeyInput.value.trim() : '';
+        if (!apiKey && !hasStoredKey) {
+          setTestStatus('Add or save a Gemini API key before testing.', 'error');
+          return;
+        }
+
+        testButton.disabled = true;
+        setTestStatus('Testing Gemini API...', 'pending');
+        let payload;
+        try {
+          payload = await fetchJson('/api/settings/test_gemini.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(apiKey ? { api_key: apiKey } : {}),
+          });
+        } catch (err) {
+          logError('Settings', 'TestError', 'Gemini API test request failed.', {
+            error: err ? formatLogValue(err) : 'unknown',
+          });
+          setTestStatus('Unable to reach the test service.', 'error');
+          testButton.disabled = false;
+          return;
+        }
+
+        testButton.disabled = false;
+
+        if (!payload || !payload.success) {
+          const message = payload && payload.message ? payload.message : 'Gemini API test failed.';
+          logWarn('Settings', 'TestFailed', 'Gemini API test failed.', {
+            message,
+          });
+          setTestStatus(message, 'error');
+          return;
+        }
+
+        const testData = payload.data || {};
+        const notes = [];
+        const durationMs = Number(testData.duration_ms);
+        if (Number.isFinite(durationMs)) {
+          notes.push(`~${Math.round(durationMs)} ms`);
+        }
+        if (testData.enabled === false) {
+          notes.push('AI disabled');
+        }
+
+        const metaText = notes.length ? ` (${notes.join(', ')})` : '';
+        const responseText = testData.response_excerpt ? ` ${testData.response_excerpt}` : '';
+        setTestStatus(`Gemini API reachable${metaText}.${responseText}`, 'ok');
+        logInfo('Settings', 'TestComplete', 'Gemini API test succeeded.', {
+          duration_ms: testData.duration_ms,
+          used_saved_key: testData.used_saved_key,
+        });
+      });
     }
 
     const form = document.getElementById('geminiForm');
@@ -1853,6 +2138,7 @@
       }
 
       const updated = await fetchJson('/api/settings/status.php');
+      hasStoredKey = Boolean(updated.data && updated.data.has_key);
       if (statusEl) {
         statusEl.innerHTML = updated.data.has_key
           ? '<span class="status-pill">Key configured</span>'

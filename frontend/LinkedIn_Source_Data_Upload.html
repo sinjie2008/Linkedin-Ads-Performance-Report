@@ -1,4 +1,4 @@
-﻿<!doctype html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8" />
@@ -8,12 +8,13 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
   <link href="../assets/css/app.css" rel="stylesheet">
 </head>
 <body data-page="upload">
   <nav class="navbar navbar-expand-lg navbar-dark">
     <div class="container">
-      <a class="navbar-brand" href="index.html">LinkedIn Executive Dashboard <span class="brand-badge">CEO</span></a>
+      <a class="navbar-brand" href="index.html">LinkedIn Executive Dashboard</a>
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu" aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
         <span class="navbar-toggler-icon"></span>
       </button>
@@ -34,49 +35,55 @@
     <div class="container">
       <div class="d-flex flex-wrap align-items-center justify-content-between mb-4">
         <div>
-          <h1 class="mb-1">LinkedIn Source Data Upload</h1>
-          <p class="text-muted mb-0">Upload three separate CSVs. Each report reads only its own file.</p>
+          <h1 class="mb-1">LinkedIn CSV Bundle Upload</h1>
+          <p class="text-muted mb-0">Upload Campaign, Creative, and Demographics CSVs together. Reports use the latest active bundle.</p>
         </div>
       </div>
 
       <div class="row g-4">
-        <div class="col-lg-4">
+        <div class="col-lg-12">
           <div class="upload-tile">
             <div class="d-flex justify-content-between align-items-center mb-2">
-              <h2 class="mb-0">Campaign CSV</h2>
-              <span id="campaignStatus" class="status-pill off">Missing</span>
+              <h2 class="mb-0">Upload Bundle</h2>
+              <span id="activeBundleStatus" class="status-pill pending">No active bundle</span>
             </div>
-            <p class="text-muted">Used by the Campaign Performance Report only.</p>
-            <form id="uploadCampaignForm">
-              <input type="file" class="form-control mb-3" accept=".csv" />
-              <button class="btn btn-outline-light w-100" type="submit">Upload Campaign CSV</button>
+            <p class="text-muted">Choose all three files to enable upload.</p>
+            <form id="bundleUploadForm">
+              <label class="form-label">Campaign CSV</label>
+              <input id="bundleCampaignFile" type="file" class="form-control mb-3" accept=".csv" />
+              <label class="form-label">Creative CSV</label>
+              <input id="bundleCreativeFile" type="file" class="form-control mb-3" accept=".csv" />
+              <label class="form-label">Demographics CSV</label>
+              <input id="bundleDemographicsFile" type="file" class="form-control mb-3" accept=".csv" />
+              <button id="bundleUploadButton" class="btn btn-outline-light w-100" type="submit" disabled>Upload Bundle</button>
             </form>
+            <div id="bundleUploadStatus" class="mt-3"></div>
           </div>
         </div>
-        <div class="col-lg-4">
-          <div class="upload-tile">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h2 class="mb-0">Creative CSV</h2>
-              <span id="creativeStatus" class="status-pill off">Missing</span>
+        <div class="col-lg-12">
+          <div class="section-card">
+            <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+              <div>
+                <h2 class="mb-1">Bundle History</h2>
+                <p class="text-muted mb-0">Delete or restore entire bundles. History is sourced from index.json.</p>
+              </div>
             </div>
-            <p class="text-muted">Used by the Creative Performance Report only.</p>
-            <form id="uploadCreativeForm">
-              <input type="file" class="form-control mb-3" accept=".csv" />
-              <button class="btn btn-outline-light w-100" type="submit">Upload Creative CSV</button>
-            </form>
-          </div>
-        </div>
-        <div class="col-lg-4">
-          <div class="upload-tile">
-            <div class="d-flex justify-content-between align-items-center mb-2">
-              <h2 class="mb-0">Demographics CSV</h2>
-              <span id="demographicsStatus" class="status-pill off">Missing</span>
+            <div class="table-responsive">
+              <table id="bundleHistoryTable" class="table table-dark table-hover table-nowrap">
+                <thead>
+                  <tr>
+                    <th>Bundle ID</th>
+                    <th>Upload Date</th>
+                    <th>Campaign CSV</th>
+                    <th>Creative CSV</th>
+                    <th>Demographics CSV</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="bundleHistoryBody"></tbody>
+              </table>
             </div>
-            <p class="text-muted">Used by the Demographics Report only.</p>
-            <form id="uploadDemographicsForm">
-              <input type="file" class="form-control mb-3" accept=".csv" />
-              <button class="btn btn-outline-light w-100" type="submit">Upload Demographics CSV</button>
-            </form>
           </div>
         </div>
       </div>
@@ -84,6 +91,9 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
   <script src="../assets/js/app.js"></script>
 </body>
 </html>
