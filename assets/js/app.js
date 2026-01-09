@@ -1086,6 +1086,81 @@
     });
   };
 
+  const setRoiValue = (summary) => {
+    const roiValueEl = document.getElementById('roiValue');
+    if (!roiValueEl) {
+      return;
+    }
+
+    const roiMetric = summary && summary.roi;
+    if (roiMetric !== null && roiMetric !== undefined && Number.isFinite(Number(roiMetric))) {
+      roiValueEl.textContent = `${Number(roiMetric).toFixed(2)}x`;
+      return;
+    }
+
+    const leadCount = Number(summary && summary.leads ? summary.leads : 0);
+    roiValueEl.textContent = leadCount > 0 ? 'Needs revenue input' : 'Not measurable';
+  };
+
+  const setCountValue = (selector, value) => {
+    const el = document.querySelector(selector);
+    if (!el) {
+      return;
+    }
+    el.textContent = formatCount(value);
+  };
+
+  const setKpiValue = (key, text) => {
+    const el = document.querySelector(`[data-kpi="${key}"]`);
+    if (el) {
+      el.textContent = text;
+    }
+  };
+
+  let overviewSummaryPromise = null;
+
+  const getOverviewSummary = async () => {
+    if (overviewSummaryPromise) {
+      return overviewSummaryPromise;
+    }
+
+    overviewSummaryPromise = (async () => {
+      try {
+        const res = await fetchJson('/api/reports/overview.php');
+        const data = res && res.data ? res.data : null;
+        if (!data || !data.available) {
+          return null;
+        }
+        return {
+          summary: data.summary || {},
+          counts: data.counts || {},
+        };
+      } catch (err) {
+        logWarn('Overview', 'SummaryFetchFailed', 'Failed to load overview summary.', {
+          error: err ? formatLogValue(err) : 'unknown',
+        });
+        return null;
+      }
+    })();
+
+    return overviewSummaryPromise;
+  };
+
+  const applyOverviewCounts = (counts = {}) => {
+    setCountValue('#totalCampaigns', counts.campaigns);
+    setCountValue('#totalCreatives', counts.creatives);
+  };
+
+  const applyOverviewSummary = (summary, counts) => {
+    if (summary) {
+      fillKpis(summary);
+      setRoiValue(summary);
+    }
+    if (counts) {
+      applyOverviewCounts(counts);
+    }
+  };
+
   const initOverview = async () => {
     const res = await fetchJson('/api/reports/overview.php');
     const data = res.data;
@@ -1114,16 +1189,7 @@
 
     const rows = Array.isArray(data.rows) ? data.rows : [];
     const summary = data.summary || {};
-    const roiValueEl = document.getElementById('roiValue');
-    if (roiValueEl) {
-      const roiMetric = summary.roi;
-      if (roiMetric !== null && roiMetric !== undefined && Number.isFinite(Number(roiMetric))) {
-        roiValueEl.textContent = `${Number(roiMetric).toFixed(2)}x`;
-      } else {
-        const leadCount = Number(summary.leads || 0);
-        roiValueEl.textContent = leadCount > 0 ? 'Needs revenue input' : 'Not measurable';
-      }
-    }
+    setRoiValue(summary);
     const trend = data.trend || { labels: [], spend: [], leads: [], roi: [] };
     const topSpend = buildTopSpendCampaigns(rows, 5);
     const spendLeadPoints = buildScatterPoints(rows, 'spend', 'leads', 'campaign');
@@ -1269,23 +1335,12 @@
       setText('#dateRange', formatDateRange(data.date_range));
     }
 
-    const roiValueEl = document.getElementById('campaignRoiValue');
-    if (roiValueEl) {
-      const roiMetric = summary.roi;
-      if (roiMetric !== null && roiMetric !== undefined && Number.isFinite(Number(roiMetric))) {
-        roiValueEl.textContent = `${Number(roiMetric).toFixed(2)}x`;
-      } else {
-        const leadCount = Number(summary.leads || 0);
-        roiValueEl.textContent = leadCount > 0 ? 'Needs revenue input' : 'Not measurable';
-      }
-    }
+    setRoiValue(summary);
+    setCountValue('#totalCampaigns', Array.isArray(data.rows) ? data.rows.length : null);
 
-    const leadRateEl = document.getElementById('campaignLeadRateValue');
-    if (leadRateEl) {
-      const clicks = Number(summary.clicks || 0);
-      const leads = Number(summary.leads || 0);
-      const rate = clicks > 0 ? (leads / clicks) * 100 : null;
-      leadRateEl.textContent = formatNullablePercent(rate);
+    const overviewSummary = await getOverviewSummary();
+    if (overviewSummary && overviewSummary.counts) {
+      applyOverviewCounts(overviewSummary.counts);
     }
 
     const tableEl = $('#campaignTable');
@@ -1339,7 +1394,15 @@
       return;
     }
 
-    fillKpis(data.summary || {});
+    const summary = data.summary || {};
+    fillKpis(summary);
+    setRoiValue(summary);
+    setCountValue('#totalCreatives', summary.creatives);
+
+    const overviewSummary = await getOverviewSummary();
+    if (overviewSummary && overviewSummary.counts) {
+      applyOverviewCounts(overviewSummary.counts);
+    }
 
     const tableEl = $('#creativeTable');
     if (tableEl.length) {
@@ -1598,36 +1661,26 @@
       renderSegmentChart('dmaChart', maps.dma, 15);
     };
 
-    const updateKpis = (companyMap, hasConversions, hasSends, hasOpens) => {
+    const updateKpis = (companyMap, hasConversions) => {
       let impressions = 0;
       let clicks = 0;
       let conversions = 0;
-      let sends = 0;
-      let opens = 0;
-      const segments = Object.keys(companyMap || {}).length;
 
       Object.values(companyMap || {}).forEach((value) => {
         impressions += value.imp || 0;
         clicks += value.clk || 0;
         conversions += value.conv || 0;
-        sends += value.sends || 0;
-        opens += value.opens || 0;
       });
 
-      setText('#demoImpressionsValue', formatNumber(impressions));
-      setText('#demoEngagementsValue', 'n/a');
-      setText('#demoClicksValue', formatNumber(clicks));
-      setText('#demoCtrValue', impressions ? formatPercent((clicks / impressions) * 100) : '--');
-      setText('#demoConversionsValue', hasConversions ? formatNumber(conversions) : 'n/a');
-      setText('#demoConversionRateValue', hasConversions
-        ? (clicks ? formatPercent((conversions / clicks) * 100) : '--')
-        : 'n/a');
-      setText('#demoOpensValue', hasOpens ? formatNumber(opens) : 'n/a');
-      setText('#demoSendsValue', hasSends ? formatNumber(sends) : 'n/a');
-      setText('#demoOpenRateValue', (hasSends && hasOpens)
-        ? (sends ? formatPercent((opens / sends) * 100) : '--')
-        : 'n/a');
-      setText('#demoSegmentsValue', formatCount(segments));
+      setKpiValue('impressions', formatNumber(impressions));
+      setKpiValue('clicks', formatNumber(clicks));
+      setKpiValue('ctr', impressions ? formatPercent((clicks / impressions) * 100) : '--');
+      setKpiValue('engagements', 'n/a');
+      setKpiValue('spend', 'n/a');
+      setKpiValue('cpc', 'n/a');
+      setKpiValue('cpl', 'n/a');
+      setKpiValue('leads', hasConversions ? formatNumber(conversions) : 'n/a');
+      setText('#roiValue', 'n/a');
     };
 
     const pickSection = (sections, names) => {
@@ -1756,15 +1809,15 @@
     const hasConversions = companySection && Array.isArray(companySection.columns)
       ? companySection.columns.some((col) => /Conversions/i.test(String(col)))
       : false;
-    const hasSends = companySection && Array.isArray(companySection.columns)
-      ? companySection.columns.some((col) => /Sends/i.test(String(col)))
-      : false;
-    const hasOpens = companySection && Array.isArray(companySection.columns)
-      ? companySection.columns.some((col) => /Opens/i.test(String(col)))
-      : false;
 
-    updateKpis(maps.company, hasConversions, hasSends, hasOpens);
     renderAll(maps);
+
+    const overviewSummary = await getOverviewSummary();
+    if (overviewSummary && overviewSummary.summary) {
+      applyOverviewSummary(overviewSummary.summary, overviewSummary.counts);
+    } else {
+      updateKpis(maps.company, hasConversions);
+    }
 
     const warnings = [];
     if (!hasDataTables()) {

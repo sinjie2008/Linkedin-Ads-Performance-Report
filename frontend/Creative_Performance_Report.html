@@ -50,33 +50,33 @@
           <div class="overview-summary-group-title">Business Outcomes</div>
           <div class="overview-summary-group-grid">
             <div class="overview-summary-item">
-              <div class="kpi-card" id="creativeLeads">
+              <div class="kpi-card" id="kpiLeads">
                 <div class="kpi-label">
                   Leads
-                  <span class="badge-metric" data-bs-toggle="tooltip" title="Qualified leads captured from creative engagement.">?</span>
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Qualified leads captured.">?</span>
                 </div>
                 <div class="kpi-value" data-kpi="leads">0</div>
                 <div class="kpi-note">Pipeline impact indicator.</div>
               </div>
             </div>
             <div class="overview-summary-item">
-              <div class="kpi-card" id="creativeLeadRate">
+              <div class="kpi-card" id="kpiRoi">
                 <div class="kpi-label">
-                  Lead Rate
-                  <span class="badge-metric" data-bs-toggle="tooltip" title="Leads divided by clicks.">?</span>
+                  ROI
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Return on ad spend requires conversion value.">?</span>
                 </div>
-                <div class="kpi-value" data-kpi="conversion_rate">0%</div>
-                <div class="kpi-note">Conversion from click to lead.</div>
+                <div class="kpi-value kpi-value-text" id="roiValue">n/a</div>
+                <div class="kpi-note">Revenue tracking required to calculate ROI.</div>
               </div>
             </div>
             <div class="overview-summary-item">
-              <div class="kpi-card" id="creativeSpend">
+              <div class="kpi-card" id="kpiSpend">
                 <div class="kpi-label">
                   Spend
-                  <span class="badge-metric" data-bs-toggle="tooltip" title="Total spend across creatives.">?</span>
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Total media investment across campaigns.">?</span>
                 </div>
                 <div class="kpi-value" data-kpi="spend">$0</div>
-                <div class="kpi-note">Creative investment footprint.</div>
+                <div class="kpi-note">Signals budget scale and pace.</div>
               </div>
             </div>
           </div>
@@ -85,43 +85,43 @@
           <div class="overview-summary-group-title">Demand &amp; Scale</div>
           <div class="overview-summary-group-grid">
             <div class="overview-summary-item">
-              <div class="kpi-card" id="creativeImpressions">
+              <div class="kpi-card" id="kpiImpressions">
                 <div class="kpi-label">
                   Impressions
-                  <span class="badge-metric" data-bs-toggle="tooltip" title="Total impressions delivered.">?</span>
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Total times ads were served.">?</span>
                 </div>
                 <div class="kpi-value" data-kpi="impressions">0</div>
-                <div class="kpi-note">Creative reach volume.</div>
+                <div class="kpi-note">Indicates reach momentum.</div>
               </div>
             </div>
             <div class="overview-summary-item">
-              <div class="kpi-card" id="creativeEngagements">
+              <div class="kpi-card" id="kpiEngagements">
                 <div class="kpi-label">
                   Engagements
                   <span class="badge-metric" data-bs-toggle="tooltip" title="Total interactions (clicks + reactions + comments + shares + follows).">?</span>
                 </div>
                 <div class="kpi-value" data-kpi="engagements">0</div>
-                <div class="kpi-note">Total interaction volume.</div>
+                <div class="kpi-note">Captures total interaction volume.</div>
               </div>
             </div>
             <div class="overview-summary-item">
-              <div class="kpi-card" id="creativeClicks">
+              <div class="kpi-card" id="kpiClicks">
                 <div class="kpi-label">
                   Clicks
-                  <span class="badge-metric" data-bs-toggle="tooltip" title="Total clicks delivered.">?</span>
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Total link clicks from ads.">?</span>
                 </div>
                 <div class="kpi-value" data-kpi="clicks">0</div>
-                <div class="kpi-note">Click volume by creative.</div>
+                <div class="kpi-note">Shows traffic volume.</div>
               </div>
             </div>
             <div class="overview-summary-item">
-              <div class="kpi-card" id="creativeCtr">
+              <div class="kpi-card" id="kpiCtr">
                 <div class="kpi-label">
                   CTR
                   <span class="badge-metric" data-bs-toggle="tooltip" title="Clicks divided by impressions.">?</span>
                 </div>
                 <div class="kpi-value" data-kpi="ctr">0%</div>
-                <div class="kpi-note">Creative resonance.</div>
+                <div class="kpi-note">Measures message resonance.</div>
               </div>
             </div>
           </div>
@@ -130,7 +130,7 @@
           <div class="overview-summary-group-title">Efficiency &amp; Structure</div>
           <div class="overview-summary-group-grid">
             <div class="overview-summary-item">
-              <div class="kpi-card" id="creativeCpc">
+              <div class="kpi-card" id="kpiCpc">
                 <div class="kpi-label">
                   CPC
                   <span class="badge-metric" data-bs-toggle="tooltip" title="Spend divided by clicks.">?</span>
@@ -140,7 +140,7 @@
               </div>
             </div>
             <div class="overview-summary-item">
-              <div class="kpi-card" id="creativeCpl">
+              <div class="kpi-card" id="kpiCpl">
                 <div class="kpi-label">
                   CPL
                   <span class="badge-metric" data-bs-toggle="tooltip" title="Spend divided by leads.">?</span>
@@ -150,13 +150,23 @@
               </div>
             </div>
             <div class="overview-summary-item">
-              <div class="kpi-card" id="creativeCount">
+              <div class="kpi-card" id="totalCampaignSection">
+                <div class="kpi-label">
+                  Total Campaigns
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Distinct campaigns in the reporting period.">?</span>
+                </div>
+                <div class="kpi-value" id="totalCampaigns">--</div>
+                <div class="kpi-note">Distinct campaigns in the reporting period.</div>
+              </div>
+            </div>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="totalCreativeSection">
                 <div class="kpi-label">
                   Total Creatives
                   <span class="badge-metric" data-bs-toggle="tooltip" title="Unique creatives delivered.">?</span>
                 </div>
-                <div class="kpi-value" data-kpi="creatives">0</div>
-                <div class="kpi-note">Unique creatives in the report.</div>
+                <div class="kpi-value" id="totalCreatives">--</div>
+                <div class="kpi-note">Unique creatives delivered.</div>
               </div>
             </div>
           </div>

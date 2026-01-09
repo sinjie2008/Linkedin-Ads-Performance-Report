@@ -50,7 +50,7 @@
           <div class="overview-summary-group-title">Business Outcomes</div>
           <div class="overview-summary-group-grid">
             <div class="overview-summary-item">
-              <div class="kpi-card" id="campaignLeads">
+              <div class="kpi-card" id="kpiLeads">
                 <div class="kpi-label">
                   Leads
                   <span class="badge-metric" data-bs-toggle="tooltip" title="Qualified leads captured.">?</span>
@@ -60,17 +60,17 @@
               </div>
             </div>
             <div class="overview-summary-item">
-              <div class="kpi-card" id="campaignRoi">
+              <div class="kpi-card" id="kpiRoi">
                 <div class="kpi-label">
                   ROI
-                  <span class="badge-metric" data-bs-toggle="tooltip" title="Return on ad spend based on conversion value.">?</span>
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Return on ad spend requires conversion value.">?</span>
                 </div>
-                <div class="kpi-value kpi-value-text" id="campaignRoiValue">n/a</div>
-                <div class="kpi-note">Requires conversion value to compute ROI.</div>
+                <div class="kpi-value kpi-value-text" id="roiValue">n/a</div>
+                <div class="kpi-note">Revenue tracking required to calculate ROI.</div>
               </div>
             </div>
             <div class="overview-summary-item">
-              <div class="kpi-card" id="campaignSpend">
+              <div class="kpi-card" id="kpiSpend">
                 <div class="kpi-label">
                   Spend
                   <span class="badge-metric" data-bs-toggle="tooltip" title="Total media investment across campaigns.">?</span>
@@ -85,7 +85,7 @@
           <div class="overview-summary-group-title">Demand &amp; Scale</div>
           <div class="overview-summary-group-grid">
             <div class="overview-summary-item">
-              <div class="kpi-card" id="campaignImpressions">
+              <div class="kpi-card" id="kpiImpressions">
                 <div class="kpi-label">
                   Impressions
                   <span class="badge-metric" data-bs-toggle="tooltip" title="Total times ads were served.">?</span>
@@ -95,7 +95,7 @@
               </div>
             </div>
             <div class="overview-summary-item">
-              <div class="kpi-card" id="campaignEngagements">
+              <div class="kpi-card" id="kpiEngagements">
                 <div class="kpi-label">
                   Engagements
                   <span class="badge-metric" data-bs-toggle="tooltip" title="Total interactions (clicks + reactions + comments + shares + follows).">?</span>
@@ -105,7 +105,7 @@
               </div>
             </div>
             <div class="overview-summary-item">
-              <div class="kpi-card" id="campaignClicks">
+              <div class="kpi-card" id="kpiClicks">
                 <div class="kpi-label">
                   Clicks
                   <span class="badge-metric" data-bs-toggle="tooltip" title="Total link clicks from ads.">?</span>
@@ -115,7 +115,7 @@
               </div>
             </div>
             <div class="overview-summary-item">
-              <div class="kpi-card" id="campaignCtr">
+              <div class="kpi-card" id="kpiCtr">
                 <div class="kpi-label">
                   CTR
                   <span class="badge-metric" data-bs-toggle="tooltip" title="Clicks divided by impressions.">?</span>
@@ -130,7 +130,7 @@
           <div class="overview-summary-group-title">Efficiency &amp; Structure</div>
           <div class="overview-summary-group-grid">
             <div class="overview-summary-item">
-              <div class="kpi-card" id="campaignCpc">
+              <div class="kpi-card" id="kpiCpc">
                 <div class="kpi-label">
                   CPC
                   <span class="badge-metric" data-bs-toggle="tooltip" title="Spend divided by clicks.">?</span>
@@ -140,7 +140,7 @@
               </div>
             </div>
             <div class="overview-summary-item">
-              <div class="kpi-card" id="campaignCpl">
+              <div class="kpi-card" id="kpiCpl">
                 <div class="kpi-label">
                   CPL
                   <span class="badge-metric" data-bs-toggle="tooltip" title="Spend divided by leads.">?</span>
@@ -150,13 +150,23 @@
               </div>
             </div>
             <div class="overview-summary-item">
-              <div class="kpi-card" id="campaignLeadRate">
+              <div class="kpi-card" id="totalCampaignSection">
                 <div class="kpi-label">
-                  Lead Rate
-                  <span class="badge-metric" data-bs-toggle="tooltip" title="Leads divided by clicks.">?</span>
+                  Total Campaigns
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Distinct campaigns in the reporting period.">?</span>
                 </div>
-                <div class="kpi-value" id="campaignLeadRateValue">n/a</div>
-                <div class="kpi-note">Conversion from click to lead.</div>
+                <div class="kpi-value" id="totalCampaigns">--</div>
+                <div class="kpi-note">Distinct campaigns in the reporting period.</div>
+              </div>
+            </div>
+            <div class="overview-summary-item">
+              <div class="kpi-card" id="totalCreativeSection">
+                <div class="kpi-label">
+                  Total Creatives
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Unique creatives delivered.">?</span>
+                </div>
+                <div class="kpi-value" id="totalCreatives">--</div>
+                <div class="kpi-note">Unique creatives delivered.</div>
               </div>
             </div>
           </div>
