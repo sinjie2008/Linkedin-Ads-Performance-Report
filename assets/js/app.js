@@ -53,6 +53,61 @@
     return url;
   };
   const LOG_ENDPOINT = resolveApiUrl('/api/logs/frontend.php');
+  const LOGGING_DISABLED_KEY = 'disable_tracking_logs';
+
+  const readCookieValue = (name) => {
+    if (!document.cookie) {
+      return '';
+    }
+    const cookies = document.cookie.split(';');
+    for (const cookie of cookies) {
+      const [rawName, ...rest] = cookie.trim().split('=');
+      if (rawName === name) {
+        return decodeURIComponent(rest.join('='));
+      }
+    }
+    return '';
+  };
+
+  const writeLoggingCookie = (disabled) => {
+    try {
+      const value = disabled ? 'true' : 'false';
+      const maxAge = disabled ? 31536000 : 0;
+      document.cookie = `${LOGGING_DISABLED_KEY}=${value}; Max-Age=${maxAge}; Path=/; SameSite=Lax`;
+    } catch (err) {
+      // Ignore cookie write failures.
+    }
+  };
+
+  const readLoggingDisabled = () => {
+    try {
+      if (window.localStorage) {
+        const stored = window.localStorage.getItem(LOGGING_DISABLED_KEY);
+        if (stored === 'true') {
+          return true;
+        }
+      }
+    } catch (err) {
+      // Ignore storage failures.
+    }
+
+    return readCookieValue(LOGGING_DISABLED_KEY) === 'true';
+  };
+
+  let loggingDisabled = readLoggingDisabled();
+  writeLoggingCookie(loggingDisabled);
+
+  const setLoggingDisabled = (disabled) => {
+    loggingDisabled = Boolean(disabled);
+    try {
+      if (window.localStorage) {
+        window.localStorage.setItem(LOGGING_DISABLED_KEY, loggingDisabled ? 'true' : 'false');
+      }
+    } catch (err) {
+      // Ignore storage failures.
+    }
+    writeLoggingCookie(loggingDisabled);
+  };
 
   const formatLogValue = (value) => {
     if (value === null || value === undefined) {
@@ -130,6 +185,9 @@
   };
 
   const writeLog = (level, module, action, message, context = {}) => {
+    if (loggingDisabled) {
+      return;
+    }
     if (LOG_LEVELS[level] < MIN_LOG_LEVEL) {
       return;
     }
@@ -409,6 +467,9 @@
     const method = (options.method || 'GET').toUpperCase();
     const headers = new Headers(options.headers || {});
     headers.set('X-Correlation-Id', requestId);
+    if (loggingDisabled) {
+      headers.set('X-Disable-Logging', 'true');
+    }
     const resolvedUrl = resolveApiUrl(url);
 
     const requestOptions = {
@@ -1278,12 +1339,7 @@
       return;
     }
 
-    fillKpis({
-      spend: data.summary.spend,
-      impressions: data.summary.impressions,
-      clicks: data.summary.clicks,
-      ctr: data.summary.ctr,
-    });
+    fillKpis(data.summary || {});
 
     const tableEl = $('#creativeTable');
     if (tableEl.length) {
@@ -1291,6 +1347,9 @@
         data: data.rows,
         destroy: true,
         pageLength: 10,
+        scrollX: true,
+        scrollCollapse: true,
+        autoWidth: false,
         order: [[2, 'desc']],
         columns: [
           { data: 'creative' },
@@ -1556,6 +1615,7 @@
       });
 
       setText('#demoImpressionsValue', formatNumber(impressions));
+      setText('#demoEngagementsValue', 'n/a');
       setText('#demoClicksValue', formatNumber(clicks));
       setText('#demoCtrValue', impressions ? formatPercent((clicks / impressions) * 100) : '--');
       setText('#demoConversionsValue', hasConversions ? formatNumber(conversions) : 'n/a');
@@ -1716,7 +1776,7 @@
 
     const meta = data.meta || {};
     const statusMessage = meta.last_modified
-      ? `Uploaded ${meta.last_modified}`
+      ? null
       : 'Demographics data loaded.';
     setStatus(statusMessage, 'ok', warnings.join(' '));
     showTab('company');
@@ -2013,6 +2073,29 @@
     const apiKeyInput = document.getElementById('geminiKey');
     const testButton = document.getElementById('geminiTestButton');
     const testStatus = document.getElementById('geminiTestStatus');
+    const loggingToggle = document.getElementById('disableLogging');
+    const loggingStatus = document.getElementById('loggingStatus');
+
+    const syncLoggingState = (disabled) => {
+      if (loggingToggle) {
+        loggingToggle.checked = disabled;
+      }
+      if (loggingStatus) {
+        loggingStatus.textContent = disabled
+          ? 'Tracking logs are disabled for this browser.'
+          : 'Tracking logs are enabled for this browser.';
+      }
+    };
+
+    syncLoggingState(loggingDisabled);
+
+    if (loggingToggle) {
+      loggingToggle.addEventListener('change', () => {
+        const disabled = loggingToggle.checked;
+        setLoggingDisabled(disabled);
+        syncLoggingState(disabled);
+      });
+    }
 
     logInfo('Settings', 'StatusLoaded', 'Settings status loaded.', {
       enabled: data.enabled,

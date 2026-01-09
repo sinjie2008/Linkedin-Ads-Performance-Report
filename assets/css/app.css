@@ -307,6 +307,16 @@ a:hover {
   font-size: 13px;
 }
 
+.metric-formula {
+  font-weight: 600;
+}
+
+.metric-source {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
 .insight-box {
   background: linear-gradient(120deg, rgba(79, 209, 197, 0.12), rgba(96, 165, 250, 0.08));
   border: 1px solid rgba(79, 209, 197, 0.3);
@@ -360,6 +370,15 @@ a:hover {
     height: 220px;
   }
 
+  .page-header-actions {
+    margin-top: 12px;
+    width: 100%;
+  }
+
+  .overview-summary-grid {
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+  }
+
   .kpi-value {
     font-size: 22px;
   }
@@ -372,6 +391,10 @@ a:hover {
 @media (max-width: 576px) {
   .overview-summary-group-grid {
     grid-template-columns: 1fr;
+  }
+
+  .download-pill {
+    margin-top: 8px;
   }
 }
 

@@ -91,6 +91,16 @@
               </div>
             </div>
             <div class="overview-summary-item">
+              <div class="kpi-card" id="kpiEngagements">
+                <div class="kpi-label">
+                  Engagements
+                  <span class="badge-metric" data-bs-toggle="tooltip" title="Total interactions (clicks + reactions + comments + shares + follows).">?</span>
+                </div>
+                <div class="kpi-value" data-kpi="engagements">0</div>
+                <div class="kpi-note">Captures total interaction volume.</div>
+              </div>
+            </div>
+            <div class="overview-summary-item">
               <div class="kpi-card" id="kpiClicks">
                 <div class="kpi-label">
                   Clicks
@@ -305,7 +315,7 @@
       <div class="section-card" id="sectionMetricExplanation">
         <h2>Metric Explanation</h2>
         <div class="table-responsive">
-          <table class="table table-dark table-hover metric-table">
+          <table class="table table-dark table-hover metric-table table-nowrap">
             <thead>
               <tr>
                 <th>Metric</th>
@@ -316,52 +326,85 @@
             </thead>
             <tbody>
               <tr>
-                <td>Spend</td>
-                <td>Total budget used</td>
-                <td>Shows financial exposure and scale</td>
-                <td>Total Spent</td>
-              </tr>
-              <tr>
                 <td>Impressions</td>
                 <td>Ad views delivered</td>
                 <td>Confirms reach progress</td>
-                <td>Total Impressions</td>
+                <td>
+                  <div class="metric-formula">Sum of impressions</div>
+                  <div class="metric-source">Source: campaign.csv column <code>Impressions</code></div>
+                </td>
+              </tr>
+              <tr>
+                <td>Engagements</td>
+                <td>Total interactions with ads</td>
+                <td>Shows audience interest beyond clicks</td>
+                <td>
+                  <div class="metric-formula">Sum of total engagements (clicks + social actions)</div>
+                  <div class="metric-source">Source: campaign.csv column <code>Total Engagements</code></div>
+                </td>
               </tr>
               <tr>
                 <td>Clicks</td>
                 <td>People who clicked ads</td>
                 <td>Indicates interest volume</td>
-                <td>Total Clicks</td>
+                <td>
+                  <div class="metric-formula">Sum of clicks</div>
+                  <div class="metric-source">Source: campaign.csv column <code>Clicks</code></div>
+                </td>
               </tr>
               <tr>
                 <td>CTR</td>
                 <td>Click rate</td>
                 <td>Measures message relevance</td>
-                <td>Clicks / Impressions</td>
+                <td>
+                  <div class="metric-formula">Clicks / Impressions * 100</div>
+                  <div class="metric-source">Source: campaign.csv columns <code>Clicks</code>, <code>Impressions</code></div>
+                </td>
+              </tr>
+              <tr>
+                <td>Spend</td>
+                <td>Total budget used</td>
+                <td>Shows financial exposure and scale</td>
+                <td>
+                  <div class="metric-formula">Sum of spend values</div>
+                  <div class="metric-source">Source: campaign.csv columns <code>Total Spent</code> or <code>Spend</code></div>
+                </td>
               </tr>
               <tr>
                 <td>CPC</td>
                 <td>Cost per click</td>
                 <td>Signals traffic efficiency</td>
-                <td>Spend / Clicks</td>
+                <td>
+                  <div class="metric-formula">Spend / Clicks</div>
+                  <div class="metric-source">Source: campaign.csv columns <code>Total Spent</code> (or <code>Spend</code>), <code>Clicks</code></div>
+                </td>
               </tr>
               <tr>
                 <td>Leads</td>
                 <td>Qualified inquiries</td>
                 <td>Shows pipeline potential</td>
-                <td>Total Leads</td>
+                <td>
+                  <div class="metric-formula">Sum of leads</div>
+                  <div class="metric-source">Source: campaign.csv columns <code>Leads</code> or <code>Qualified Leads</code></div>
+                </td>
               </tr>
               <tr>
                 <td>CPL</td>
                 <td>Cost per lead</td>
                 <td>Measures demand efficiency</td>
-                <td>Spend / Leads</td>
+                <td>
+                  <div class="metric-formula">Spend / Leads (n/a if Leads = 0)</div>
+                  <div class="metric-source">Source: campaign.csv columns <code>Total Spent</code> (or <code>Spend</code>), <code>Leads</code>/<code>Qualified Leads</code></div>
+                </td>
               </tr>
               <tr>
                 <td>ROI</td>
                 <td>Revenue returned per $1 spent</td>
                 <td>Shows payoff of ad spend</td>
-                <td>Conversion Value / Spend</td>
+                <td>
+                  <div class="metric-formula">Conversion Value / Spend</div>
+                  <div class="metric-source">Source: campaign.csv columns <code>Total Conversion Value</code> or <code>Conversion Value</code>; if blank, use <code>Return on Ad Spend</code> or <code>ROAS</code> to derive Conversion Value (ROAS * Spend)</div>
+                </td>
               </tr>
             </tbody>
           </table>

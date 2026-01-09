@@ -54,10 +54,86 @@ function app_log_threshold(): int
     return app_env() === 'development' ? APP_LOG_LEVELS['DEBUG'] : APP_LOG_LEVELS['INFO'];
 }
 
+function app_log_parse_bool($value): ?bool
+{
+    if ($value === null) {
+        return null;
+    }
+
+    $value = trim((string) $value);
+    if ($value === '') {
+        return null;
+    }
+
+    return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+}
+
+function app_log_env_flag(string $name): ?bool
+{
+    $value = getenv($name);
+    if ($value === false || $value === '') {
+        $value = $_SERVER[$name] ?? '';
+    }
+
+    return app_log_parse_bool($value);
+}
+
+function app_log_request_flag(string $name): ?bool
+{
+    if (!isset($_SERVER[$name])) {
+        return null;
+    }
+
+    return app_log_parse_bool($_SERVER[$name]);
+}
+
+function app_log_cookie_flag(string $name): ?bool
+{
+    if (!isset($_COOKIE[$name])) {
+        return null;
+    }
+
+    return app_log_parse_bool($_COOKIE[$name]);
+}
+
+function app_log_disabled(): bool
+{
+    $disabled = app_log_env_flag('LOG_DISABLED');
+    if ($disabled === true) {
+        return true;
+    }
+
+    $enabled = app_log_env_flag('LOG_ENABLED');
+    if ($enabled === false) {
+        return true;
+    }
+
+    $requestFlag = app_log_request_flag('HTTP_X_DISABLE_LOGGING');
+    if ($requestFlag === true) {
+        return true;
+    }
+
+    $requestFlag = app_log_request_flag('HTTP_X_LOGGING_DISABLED');
+    if ($requestFlag === true) {
+        return true;
+    }
+
+    $cookieFlag = app_log_cookie_flag('disable_tracking_logs');
+    if ($cookieFlag === true) {
+        return true;
+    }
+
+    return false;
+}
+
 function app_log_should_log(string $level): bool
 {
     $level = strtoupper($level);
     if (!isset(APP_LOG_LEVELS[$level])) {
+        return false;
+    }
+
+    if (app_log_disabled()) {
         return false;
     }
 

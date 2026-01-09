@@ -14,6 +14,7 @@ class CampaignService
             'spend' => 0.0,
             'impressions' => 0,
             'clicks' => 0,
+            'engagements' => 0,
             'leads' => 0,
             'conversion_value' => 0.0,
         ];
@@ -32,6 +33,7 @@ class CampaignService
             $spend = MetricsCalculator::parseNumber($this->value($row, ['Total Spent', 'Spend']));
             $impressions = MetricsCalculator::parseInt($this->value($row, ['Impressions']));
             $clicks = MetricsCalculator::parseInt($this->value($row, ['Clicks']));
+            $engagements = MetricsCalculator::parseInt($this->value($row, ['Total Engagements', 'Engagements']));
             $leads = MetricsCalculator::parseInt($this->value($row, ['Leads', 'Qualified Leads']));
             $conversionValueRaw = $this->value($row, ['Total Conversion Value', 'Conversion Value']);
             $roasRaw = $this->value($row, ['Return on Ad Spend', 'ROAS']);
@@ -102,6 +104,7 @@ class CampaignService
             $totals['spend'] += $spend;
             $totals['impressions'] += $impressions;
             $totals['clicks'] += $clicks;
+            $totals['engagements'] += $engagements;
             $totals['leads'] += $leads;
             $totals['conversion_value'] += $conversionValue;
 
@@ -158,6 +161,7 @@ class CampaignService
             'spend' => $totals['spend'],
             'impressions' => $totals['impressions'],
             'clicks' => $totals['clicks'],
+            'engagements' => $totals['engagements'],
             'leads' => $totals['leads'],
             'ctr' => MetricsCalculator::ctr($totals['clicks'], $totals['impressions']),
             'cpc' => MetricsCalculator::cpc($totals['spend'], $totals['clicks']),

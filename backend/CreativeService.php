@@ -18,6 +18,7 @@ class CreativeService
             $spend = MetricsCalculator::parseNumber($this->value($row, ['Total Spent', 'Spend']));
             $impressions = MetricsCalculator::parseInt($this->value($row, ['Impressions']));
             $clicks = MetricsCalculator::parseInt($this->value($row, ['Clicks']));
+            $engagements = MetricsCalculator::parseInt($this->value($row, ['Total Engagements', 'Engagements']));
             $leads = MetricsCalculator::parseInt($this->value($row, ['Leads', 'Qualified Leads']));
 
             if ($creative === '') {
@@ -32,6 +33,7 @@ class CreativeService
                     'spend' => 0.0,
                     'impressions' => 0,
                     'clicks' => 0,
+                    'engagements' => 0,
                     'leads' => 0,
                 ];
             }
@@ -39,6 +41,7 @@ class CreativeService
             $grouped[$creative]['spend'] += $spend;
             $grouped[$creative]['impressions'] += $impressions;
             $grouped[$creative]['clicks'] += $clicks;
+            $grouped[$creative]['engagements'] += $engagements;
             $grouped[$creative]['leads'] += $leads;
         }
 
@@ -53,6 +56,7 @@ class CreativeService
                 'spend' => $data['spend'],
                 'impressions' => $data['impressions'],
                 'clicks' => $data['clicks'],
+                'engagements' => $data['engagements'],
                 'ctr' => $ctr,
                 'leads' => $data['leads'],
                 'conversion_rate' => $conversionRate,
@@ -66,12 +70,14 @@ class CreativeService
         $totalSpend = array_sum(array_column($rowsOut, 'spend'));
         $totalImpressions = array_sum(array_column($rowsOut, 'impressions'));
         $totalClicks = array_sum(array_column($rowsOut, 'clicks'));
+        $totalEngagements = array_sum(array_column($rowsOut, 'engagements'));
         $totalLeads = array_sum(array_column($rowsOut, 'leads'));
 
         $summary = [
             'spend' => $totalSpend,
             'impressions' => $totalImpressions,
             'clicks' => $totalClicks,
+            'engagements' => $totalEngagements,
             'ctr' => MetricsCalculator::ctr($totalClicks, $totalImpressions),
             'leads' => $totalLeads,
             'conversion_rate' => round(MetricsCalculator::safeDivide($totalLeads, $totalClicks) * 100.0, 2),
